@@ -17,12 +17,10 @@ class ExtractorLoader:
         # Yerel Extractor'lar varsa önce onları yükle (ek/öncelikli yetenekler)
         # Eğer yerel dizin global dizinle aynıysa (örn: doğrudan core'da çalışırken) tekrar yükleme yapma
         if self.local_extractors_dir.exists() and self.local_extractors_dir.resolve() != self.global_extractors_dir.resolve():
-            # konsol.log(f"[green][*] Yerel Extractor dizininden yükleniyor: {self.local_extractors_dir}[/green]")
             extractors.extend(self._load_from_directory(self.local_extractors_dir))
 
         # Global Extractor'ları her zaman yükle (temel yetenekler)
         if self.global_extractors_dir.exists():
-            # konsol.log(f"[green][*] Global Extractor dizininden yükleniyor: {self.global_extractors_dir}[/green]")
             extractors.extend(self._load_from_directory(self.global_extractors_dir))
 
         # Benzersizliği sağlama (modül adı + sınıf adı bazında)
@@ -34,7 +32,6 @@ class ExtractorLoader:
                 unique_extractors.append(ext)
                 seen_names.add(identifier)
 
-        # konsol.log(f"[blue]Sonuç Extractor'lar: {[e.__name__ for e in unique_extractors]}[/blue]")
 
         if not unique_extractors:
             konsol.log("Yüklenecek extractor bulunamadı", level="uyari")
@@ -48,13 +45,10 @@ class ExtractorLoader:
         for file in os.listdir(directory):
             if file.endswith(".py") and not file.startswith("__"):
                 module_name       = file[:-3]  # .py uzantısını kaldır
-                # konsol.log(f"[cyan]Okunan Dosya\t\t: {module_name}[/cyan]")
                 module_extractors = self._load_extractor(directory, module_name)
                 if module_extractors:
-                    # konsol.log(f"[magenta]Extractor Yüklendi\t: {[e.__name__ for e in module_extractors]}[/magenta]")
                     extractors.extend(module_extractors)
 
-        # konsol.log(f"[yellow]{directory} dizininden yüklenen Extractor'lar: {[e.__name__ for e in extractors]}[/yellow]")
         return extractors
 
     def _load_extractor(self, directory: Path, module_name: str):
@@ -75,13 +69,15 @@ class ExtractorLoader:
                 obj = getattr(module, attr)
                 # isinstance kontrolünü __module__ kontrolünden ÖNCE yap
                 if isinstance(obj, type) and issubclass(obj, ExtractorBase) and obj is not ExtractorBase and obj.__module__ == module_name:
-                    # konsol.log(f"[green]Yüklenen sınıf\t\t: {module_name}.{obj.__name__} ({obj.__module__}.{obj.__name__})[/green]")
                     extractors.append(obj)
 
             return extractors
 
         except Exception as hata:
-            konsol.log("Extractor yüklenemedi", {"modül" : module_name, "hata" : f"{type(hata).__name__}: {hata}"}, "hata")
-            konsol.print(f"[dim]{traceback.format_exc()}[/dim]")
+            konsol.log(
+                "Extractor yüklenemedi",
+                {"modül" : module_name, "hata" : f"{type(hata).__name__}: {hata}", "iz" : traceback.format_exc().rstrip()},
+                "hata"
+            )
 
         return []
