@@ -61,7 +61,7 @@ class PluginBase(PluginCacheMixin, PluginEnrichmentMixin, PluginResultsMixin, Pl
             httpx_proxy = proxy.get("https") or proxy.get("http")
 
         # httpx - lightweight and safe for most HTTP requests
-        self.httpx = FallbackHTTPX(
+        self.httpx          = FallbackHTTPX(
             timeout          = 3,
             follow_redirects = True,
             proxy            = httpx_proxy,

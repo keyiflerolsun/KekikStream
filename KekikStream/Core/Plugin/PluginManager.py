@@ -5,7 +5,14 @@ from .PluginBase                  import PluginBase
 from ..Extractor.ExtractorManager import ExtractorManager
 
 class PluginManager:
-    def __init__(self, plugin_dir="Plugins", ex_manager: str | ExtractorManager = "Extractors", proxy: str | dict | None = None, subtitle_processor=None, result_processor=None):
+    def __init__(
+        self,
+        plugin_dir = "Plugins",
+        ex_manager: str | ExtractorManager = "Extractors",
+        proxy: str | dict | None = None,
+        subtitle_processor = None,
+        result_processor   = None
+    ):
         # Eklenti yükleyiciyi başlat ve tüm eklentileri yükle
         self.plugin_loader = PluginLoader(plugin_dir, ex_manager=ex_manager, proxy=proxy)
         self.plugins       = self.plugin_loader.load_all()

@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from ...CLI         import konsol, cikis_yap
+from ...CLI         import konsol
 from .ExtractorBase import ExtractorBase
 from pathlib        import Path
 import os, importlib.util, traceback
@@ -10,11 +10,6 @@ class ExtractorLoader:
         # Yerel ve global çıkarıcı dizinlerini ayarla
         self.local_extractors_dir  = Path(extractors_dir)
         self.global_extractors_dir = Path(__file__).parent.parent.parent / "Extractors"
-
-        # Dizin kontrolü
-        if not self.local_extractors_dir.exists() and not self.global_extractors_dir.exists():
-            # konsol.log(f"[red][!] Extractor dizini bulunamadı: {self.global_extractors_dir}[/red]")
-            cikis_yap(False)
 
     def load_all(self) -> list[ExtractorBase]:
         extractors = []
@@ -42,7 +37,7 @@ class ExtractorLoader:
         # konsol.log(f"[blue]Sonuç Extractor'lar: {[e.__name__ for e in unique_extractors]}[/blue]")
 
         if not unique_extractors:
-            konsol.log("[yellow][!] Yüklenecek bir Extractor bulunamadı![/yellow]")
+            konsol.log("Yüklenecek extractor bulunamadı", level="uyari")
 
         return unique_extractors
 
@@ -52,7 +47,7 @@ class ExtractorLoader:
         # Dizindeki tüm .py dosyalarını tara
         for file in os.listdir(directory):
             if file.endswith(".py") and not file.startswith("__"):
-                module_name = file[:-3] # .py uzantısını kaldır
+                module_name       = file[:-3]  # .py uzantısını kaldır
                 # konsol.log(f"[cyan]Okunan Dosya\t\t: {module_name}[/cyan]")
                 module_extractors = self._load_extractor(directory, module_name)
                 if module_extractors:
@@ -86,7 +81,7 @@ class ExtractorLoader:
             return extractors
 
         except Exception as hata:
-            konsol.log(f"[red][!] Extractor yüklenirken hata oluştu: {module_name}\nHata: {hata}")
+            konsol.log("Extractor yüklenemedi", {"modül" : module_name, "hata" : f"{type(hata).__name__}: {hata}"}, "hata")
             konsol.print(f"[dim]{traceback.format_exc()}[/dim]")
 
         return []

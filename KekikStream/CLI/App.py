@@ -2,7 +2,7 @@
 
 from contextlib   import suppress
 from asyncio      import TaskGroup, Semaphore
-from .            import konsol, cikis_yap, hata_yakala, RemotePlugin
+from .            import konsol, RemotePlugin
 from ..Core       import PluginManager, ExtractorManager, UIManager, MediaManager, PluginBase, ExtractorBase, SeriesInfo, ExtractResult
 from .SearchUtils import normalize_search_text, calculate_similarity_score
 import httpx, os
@@ -173,7 +173,7 @@ class KekikStream:
         async def search_plugin(name: str, plugin: PluginBase):
             """Tek bir plugin'de ara (semaphore ile sınırlandırılmış)"""
             async with semaphore:
-                konsol.log(f"[yellow][~] {name:<19} aranıyor...[/]")
+                konsol.log("Aranıyor", {"eklenti" : name})
                 try:
                     results = await plugin.search(query)
                     if results:
@@ -219,19 +219,15 @@ class KekikStream:
 
     async def show_media_details(self, choice):
         """Seçilen medyanın detaylarını göster"""
-        try:
-            if isinstance(choice, dict) and "plugin" in choice:
-                self.current_plugin = self.plugin.select_plugin(choice["plugin"])
-                url                 = choice["url"]
-            else:
-                url = choice
+        if isinstance(choice, dict) and "plugin" in choice:
+            self.current_plugin = self.plugin.select_plugin(choice["plugin"])
+            url                 = choice["url"]
+        else:
+            url = choice
 
-            media_info = await self.load_media_info(url)
-            if not media_info:
-                return await self.handle_no_results()
-
-        except Exception as e:
-            return hata_yakala(e)
+        media_info = await self.load_media_info(url)
+        if not media_info:
+            return await self.handle_no_results()
 
         self.base_media_title = f"{self.current_plugin.name} | {media_info.title}"
         self.media.set_title(self.base_media_title)
@@ -309,7 +305,8 @@ class KekikStream:
             case "Ana Menü":
                 await self.start()
             case "Çıkış":
-                cikis_yap(False)
+                # Menüler iç içe çağrılır: dönmek önceki menüye düşerdi, çıkış süreci bitirir
+                raise SystemExit(0)
 
     async def show_link_options(self, links: list[ExtractResult]):
         """Bağlantı seçeneklerini göster"""
@@ -407,4 +404,4 @@ class KekikStream:
             case "Ana Menü":
                 await self.start()
             case "Çıkış":
-                cikis_yap(False)
+                raise SystemExit(0)

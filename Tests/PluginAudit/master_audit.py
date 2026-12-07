@@ -199,13 +199,22 @@ class MasterAuditor:
         return Columns(stats, expand=True)
 
     def make_layout(self, progress: Progress):
-        return Panel(Group(self.make_stats(), self.generate_table(limit_view=True), Panel(progress, border_style="dim")), title="[bold green]KekikStream Master Audit[/]", border_style="cyan")
+        return Panel(
+            Group(self.make_stats(), self.generate_table(limit_view=True), Panel(progress, border_style="dim")),
+            title        = "[bold green]KekikStream Master Audit[/]",
+            border_style = "cyan"
+        )
 
     async def run(self):
         plugin_names   = self.plugin_manager.get_plugin_names()
         original_quiet = konsol.quiet
         konsol.quiet   = True
-        progress       = Progress(SpinnerColumn(), TextColumn("[bold yellow]{task.description}"), BarColumn(bar_width=None), TextColumn("[progress.percentage]{task.percentage:>3.0f}%"))
+        progress       = Progress(
+            SpinnerColumn(),
+            TextColumn("[bold yellow]{task.description}"),
+            BarColumn(bar_width=None),
+            TextColumn("[progress.percentage]{task.percentage:>3.0f}%")
+        )
         task_id        = progress.add_task("Eklentiler taranıyor...", total=len(plugin_names))
 
         with Live(self.make_layout(progress), refresh_per_second=10) as live:

@@ -9,7 +9,10 @@ import re
 
 _RE_SE            = re.compile(r"[Ss](\d+)[Ee](\d+)")
 _RE_SEASON        = re.compile(r"(\d+)\.\s*[Ss]ezon|[Ss]ezon[- ]?(\d+)|[Ss]eason[- ]?(\d+)|-(\d+)-sezon|S(\d+)|(\d+)\.[Ss]", re.I)
-_RE_EPISODE       = re.compile(r"(\d+)\.\s*[Bb][\u00f6o]l[\u00fcu]m|[Bb][\u00f6o]l[\u00fcu]m[- ]?(\d+)|[Ee]pisode[- ]?(\d+)|[Ee]ps[- ]?(\d+)|-(\d+)-bolum|[Ee](\d+)", re.I)
+_RE_EPISODE       = re.compile(
+    r"(\d+)\.\s*[Bb][\u00f6o]l[\u00fcu]m|[Bb][\u00f6o]l[\u00fcu]m[- ]?(\d+)|[Ee]pisode[- ]?(\d+)|[Ee]ps[- ]?(\d+)|-(\d+)-bolum|[Ee](\d+)",
+    re.I
+)
 _RE_YEAR_SIMPLE   = re.compile(r"\b(19\d{2}|20\d{2})\b")
 _RE_DURATION_NUMS = re.compile(r"(\d+)")
 _RE_RATING        = re.compile(r"(?:imdb|tmdb|puan|score|rating)?\s*[:/]?\s*(\d{1,2}(?:[\.,]\d{1,2})?)\s*(?:/\s*10)?", re.I)

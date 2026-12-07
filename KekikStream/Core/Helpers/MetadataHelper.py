@@ -161,7 +161,7 @@ class MetadataHelper:
             # `language=tr-TR` altında `title`/`name` yerelleştirilmiş gelir;
             # sorgu çoğu zaman orijinal/İngilizce ad olduğundan `original_*` ile
             # de karşılaştır, en iyi eşleşmeyi al ("Training Day" ⟷ "İlk Gün").
-            candidates = [
+            candidates  = [
                 (result.get("title") or result.get("name") or "").casefold().strip(),
                 (result.get("original_title") or result.get("original_name") or "").casefold().strip(),
             ]
@@ -208,12 +208,11 @@ class MetadataHelper:
         # MUTLAK bölüm no'su ("Episode 1000") kazıdıysa bunu gerçek S×E'ye çevirmek
         # için. `details` zaten çekilmişti; ekstra çağrı yok, sadece eşleşmeyen
         # bölümler için tek bir /season/{N} isteği.
-        real_seasons = sorted(
-            ((s.get("season_number"), s.get("episode_count") or 0)
-             for s in (details or {}).get("seasons", []) if (s.get("season_number") or 0) > 0),
+        real_seasons                   = sorted(
+            ((s.get("season_number"), s.get("episode_count") or 0) for s in (details or {}).get("seasons", []) if (s.get("season_number") or 0) > 0),
             key = lambda x: x[0] or 0,
         )
-        abs_cache: dict[int, list] = {}
+        abs_cache    : dict[int, list] = {}
 
         async def _resolve_absolute(abs_no: int) -> dict | None:
             offset = 0
@@ -226,8 +225,7 @@ class MetadataHelper:
                     # TMDB bazı dizilerde (One Piece) sezon içinde de MUTLAK
                     # numara kullanıyor; her iki biçimi de dene.
                     return next(
-                        (e for e in abs_cache[s_num]
-                         if e.get("episode_number") in (abs_no, per_season)),
+                        (e for e in abs_cache[s_num] if e.get("episode_number") in (abs_no, per_season)),
                         None,
                     )
                 offset += s_count

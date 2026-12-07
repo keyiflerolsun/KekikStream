@@ -87,8 +87,8 @@ class PluginResultsMixin:
         """
         lowered = name.lower()
         # " (2)" gibi sync_subtitles'ın kendi eklediği numaralandırmayı yok say.
-        base   = re.sub(r"\s*\(\d+\)\s*$", "", lowered)
-        tokens = base.replace("|", " ").replace("-", " ").replace("_", " ").split()
+        base    = re.sub(r"\s*\(\d+\)\s*$", "", lowered)
+        tokens  = base.replace("|", " ").replace("-", " ").replace("_", " ").split()
         for lang, keywords in cls._SUBTITLE_LANG_KEYWORDS.items():
             for token in tokens:
                 if token in keywords:
