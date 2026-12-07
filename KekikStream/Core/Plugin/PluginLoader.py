@@ -20,16 +20,14 @@ class PluginLoader:
 
         # Eğer yerel dizin varsa, sadece oradan yükle (eklenti geliştirme/yayınlama modu)
         if local_dir_exists:
-            # konsol.log(f"[green][*] Yerel Eklenti dizininden yükleniyor: {self.local_plugins_dir}[/green]")
             plugins |= self._load_from_directory(self.local_plugins_dir)
 
         # Yerel dizin yoksa (veya core ile aynı yerse), global'leri yükle
         else:
-            # konsol.log(f"[green][*] Global Eklenti dizininden yükleniyor: {self.global_plugins_dir}[/green]")
             plugins |= self._load_from_directory(self.global_plugins_dir)
 
         if not plugins:
-            konsol.print("[yellow][!] Yüklenecek bir Eklenti bulunamadı![/yellow]")
+            konsol.log("Eklenti bulunamadı", {"yerel" : str(self.local_plugins_dir), "genel" : str(self.global_plugins_dir)}, "uyari")
 
         return dict(sorted(plugins.items()))
 
@@ -40,12 +38,9 @@ class PluginLoader:
         for file in os.listdir(directory):
             if file.endswith(".py") and not file.startswith("__"):
                 module_name = file[:-3] # .py uzantısını kaldır
-                # konsol.log(f"[cyan]Okunan Dosya\t\t: {module_name}[/cyan]")
                 if plugin := self._load_plugin(directory, module_name):
-                    # konsol.log(f"[magenta]Eklenti Yüklendi\t: {plugin.name}[/magenta]")
                     plugins[module_name] = plugin
 
-        # konsol.log(f"[yellow]{directory} dizininden yüklenen Eklentiler: {list(plugins.keys())}[/yellow]")
         return plugins
 
     def _load_plugin(self, directory: Path, module_name: str):
@@ -64,11 +59,13 @@ class PluginLoader:
             for attr in dir(module):
                 obj = getattr(module, attr)
                 if isinstance(obj, type) and issubclass(obj, PluginBase) and obj is not PluginBase and obj.__module__ == module_name:
-                    # konsol.log(f"[yellow]Yüklenen sınıf\t\t: {module_name}.{obj.__name__} ({obj.__module__}.{obj.__name__})[/yellow]")
                     return obj(proxy=self.proxy, ex_manager=self.ex_manager)
 
         except Exception as hata:
-            konsol.print(f"[red][!] Eklenti yüklenirken hata oluştu: {module_name}\nHata: {hata}")
-            konsol.print(f"[dim]{traceback.format_exc()}[/dim]")
+            konsol.log(
+                "Eklenti yüklenemedi",
+                {"modül" : module_name, "hata" : f"{type(hata).__name__}: {hata}", "iz" : traceback.format_exc().rstrip()},
+                "hata"
+            )
 
         return None
