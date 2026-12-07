@@ -29,10 +29,11 @@ jobs:
       - name : Depo Kontrolü
         uses : actions/checkout@v4.2.2
 
-      - name : Python 3.11.8 Yükle
+      # Kekik 3 Python 3.14 ister; eski sürümde pip Kekik 2'yi kurar, Kekik.konsol bulunmaz
+      - name : Python 3.14 Yükle
         uses : actions/setup-python@v5.3.0
         with :
-          python-version: 3.11.8
+          python-version: "3.14"
 
       - name : Python Sürümünü Göster
         run  : python -c "import sys; print(sys.version)"
@@ -40,7 +41,7 @@ jobs:
       - name : Gereksinimleri Yükle
         run  : |
           python -m pip install --upgrade pip
-          pip install -U setuptools wheel Kekik cloudscraper
+          pip install -U setuptools wheel "Kekik>=3" cloudscraper
 
       - name : Betiği Çalıştır
         run  : |

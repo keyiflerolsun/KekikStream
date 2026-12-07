@@ -41,7 +41,7 @@ class PluginExtractionMixin:
 
         extractor = self.ex_manager.find_extractor(url)
         if not extractor:
-            konsol.log(f"[magenta][?] {self.name} » Extractor bulunamadı: {url}")
+            konsol.log("Extractor bulunamadı", {"eklenti" : self.name, "url" : url}, "uyari")
             self._record_failed_extraction({"url" : url, "extractor" : "", "name" : name_override or prefix or "", "error" : "Extractor bulunamadı"})
             return None
 
@@ -80,6 +80,6 @@ class PluginExtractionMixin:
 
             return data
         except Exception as hata:
-            konsol.log(f"[red][!] {self.name} » Extractor hatası ({extractor.name}): {hata}")
+            konsol.log("Extractor hatası", {"eklenti" : self.name, "extractor" : extractor.name, "hata" : f"{type(hata).__name__}: {hata}"}, "hata")
             self._record_failed_extraction({"url" : url, "extractor" : extractor.name, "name" : name_override or prefix or "", "error" : str(hata)})
             return None

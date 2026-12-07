@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from Kekik.cli        import konsol
+from ...CLI           import konsol
 from yt_dlp.extractor import gen_extractors
 
 # Global cache (module-level singleton)
@@ -29,7 +29,7 @@ def get_ytdlp_extractors() -> list:
         return extractors
 
     except Exception as e:
-        konsol.log(f"[red][⚠] yt-dlp extractor cache hatası: {e}[/red]")
+        konsol.log("yt-dlp extractor önbelleği kurulamadı", {"hata" : f"{type(e).__name__}: {e}"}, "hata")
         _YTDLP_EXTRACTORS_CACHE = []
         _CACHE_INITIALIZED      = True
         return []

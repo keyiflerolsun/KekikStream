@@ -41,17 +41,17 @@ class MediaHandler:
             try:
                 result = player_func(extract_data)
                 if result or result is None:  # None = MPV (exception yok)
-                    konsol.log(f"[green][✓] {player_name} ile başarılı[/green]")
+                    konsol.log("Oynatıcı açıldı", {"oynatıcı" : player_name})
                     return True
             except Exception as e:
-                konsol.log(f"[yellow][⚠] {player_name} hatası: {e}[/yellow]")
+                konsol.log("Oynatıcı açılamadı", {"oynatıcı" : player_name, "hata" : f"{type(e).__name__}: {e}"}, "uyari")
                 continue
 
         konsol.print("[red][✗] Hiçbir oynatıcı çalışmadı![/red]")
         return False
 
     def play_with_vlc(self, extract_data: ExtractResult):
-        konsol.log(f"[yellow][»] VLC ile Oynatılıyor : {extract_data.url}")
+        konsol.log("Oynatılıyor", {"oynatıcı" : "VLC", "url" : extract_data.url})
         # konsol.print(self.headers)
         try:
             vlc_command = ["vlc", "--quiet"]
@@ -87,7 +87,7 @@ class MediaHandler:
             return False
 
     def play_with_mpv(self, extract_data: ExtractResult):
-        konsol.log(f"[yellow][»] MPV ile Oynatılıyor : {extract_data.url}")
+        konsol.log("Oynatılıyor", {"oynatıcı" : "MPV", "url" : extract_data.url})
         # konsol.print(self.headers)
         try:
             mpv_command = ["mpv"]
@@ -117,7 +117,7 @@ class MediaHandler:
             return False
 
     def play_with_ytdlp(self, extract_data: ExtractResult):
-        konsol.log(f"[yellow][»] yt-dlp ile Oynatılıyor : {extract_data.url}")
+        konsol.log("Oynatılıyor", {"oynatıcı" : "yt-dlp", "url" : extract_data.url})
         # konsol.print(self.headers)
         try:
             ytdlp_command = ["yt-dlp", "--quiet", "--no-warnings"]
@@ -153,7 +153,7 @@ class MediaHandler:
             return False
 
     def play_with_android_mxplayer(self, extract_data: ExtractResult):
-        konsol.log(f"[yellow][»] MxPlayer ile Oynatılıyor : {extract_data.url}")
+        konsol.log("Oynatılıyor", {"oynatıcı" : "MxPlayer", "url" : extract_data.url})
         # konsol.print(self.headers)
         paketler = [
             "com.mxtech.videoplayer.ad/.ActivityScreen",  # Free sürüm

@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from ...CLI                       import konsol, cikis_yap
+from ...CLI                       import konsol
 from .PluginBase                  import PluginBase
 from ..Extractor.ExtractorManager import ExtractorManager
 from pathlib                      import Path
@@ -13,11 +13,6 @@ class PluginLoader:
         self.proxy              = proxy
         self.local_plugins_dir  = Path(plugins_dir).resolve()
         self.global_plugins_dir = Path(__file__).parent.parent.parent / "Plugins"
-
-        # Dizin kontrolü
-        if not self.local_plugins_dir.exists() and not self.global_plugins_dir.exists():
-            # konsol.log(f"[red][!] Eklenti dizini bulunamadı: {plugins_dir}[/red]")
-            cikis_yap(False)
 
     def load_all(self) -> dict[str, PluginBase]:
         plugins          = {}

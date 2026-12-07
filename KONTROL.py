@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from Kekik.cli    import konsol
+from Kekik.konsol import konsol
 from cloudscraper import CloudScraper
 import tomllib
 import os, re
@@ -67,7 +67,7 @@ class MainUrlGuncelleyici:
                 dosya.write(icerik)
 
             konsol.print()
-            konsol.log(f"[»] Sürüm güncellendi: {eski_surum} -> {yeni_surum}")
+            konsol.log("Sürüm güncellendi", {"eski" : eski_surum, "yeni" : yeni_surum})
 
     def guncelle(self):
         """Tüm plugin dosyalarını kontrol eder ve gerekirse main_url günceller."""
@@ -77,11 +77,11 @@ class MainUrlGuncelleyici:
             eklenti_adi = dosya_yolu.split("/")[-1].replace(".py", "")
 
             konsol.print()
-            konsol.log(f"[~] Kontrol ediliyor : {eklenti_adi}")
+            konsol.log("Kontrol ediliyor", {"eklenti" : eklenti_adi})
             main_url_gruplari = self._main_url_bul(dosya_yolu)
 
             if not main_url_gruplari:
-                konsol.log(f"[!] main_url bulunamadı: {dosya_yolu}")
+                konsol.log("main_url bulunamadı", {"dosya" : dosya_yolu}, "uyari")
                 continue
 
             prefix, tirnak, eski_url, son_tirnak = main_url_gruplari
@@ -94,8 +94,7 @@ class MainUrlGuncelleyici:
                     yeni_url = istek.url.rstrip("/")
                     # konsol.log(f"[+] Kontrol edildi   : {eski_url} -> {yeni_url}")
                 except Exception as hata:
-                    konsol.log(f"[!] Kontrol edilemedi: {eski_url}")
-                    konsol.log(f"[!] {type(hata).__name__}: {hata}")
+                    konsol.log("Kontrol edilemedi", {"url" : eski_url, "hata" : f"{type(hata).__name__}: {hata}"}, "uyari")
                     continue
 
             if eski_url in yeni_url:
@@ -105,7 +104,7 @@ class MainUrlGuncelleyici:
                 eski_satir = f"{prefix}{tirnak}{eski_url}{son_tirnak}"
                 yeni_satir = f"{prefix}{tirnak}{yeni_url}{son_tirnak}"
                 self._main_url_guncelle(dosya_yolu, eski_satir, yeni_satir)
-                konsol.log(f"{eski_url} -> {yeni_url}")
+                konsol.log("Adres değişti", {"eski" : eski_url, "yeni" : yeni_url})
                 guncelleme_var = True
 
         if guncelleme_var:

@@ -26,8 +26,8 @@ _TITLE_SUFFIXES = [
 
 # ── generic uluslararası gürültü (trailing) ──────────────────────────────────
 # baştaki SEO fiili: "Download X", "Watch X", "Ver X", "Nonton X"
-_LEADING_NOISE = re.compile(r"^(?:download|watch|ver|assistir|regarder|nonton)\s+(?=\S)", re.I)
-_SEO_TAIL      = re.compile(
+_LEADING_NOISE    = re.compile(r"^(?:download|watch|ver|assistir|regarder|nonton)\s+(?=\S)", re.I)
+_SEO_TAIL         = re.compile(
     r"\s+(?:"
     r"\b(?:watch|watching)\s+(?:it\s+|the\s+full\s+)?(?:online|movie|documentary)\b"
     r"|\bfull\s*hd\b"
@@ -43,7 +43,7 @@ _SEO_TAIL      = re.compile(
     r")\b.*$",
     re.I,
 )
-_QUALITY_TAIL = re.compile(
+_QUALITY_TAIL     = re.compile(
     r"\s*[\[(]?\b(?:"
     r"DVD-?Scr|DVD-?Rip|HD-?Rip|HD-?CAM|CAM-?Rip|HD-?TS|HD-?TC|Pre-?DVD"
     r"|WEB-?DL|WEB-?Rip|Blu-?Ray|BR-?Rip|BD-?Rip|HDTV"
@@ -95,7 +95,7 @@ EPISODE_DISPLAY_PREFIX = re.compile(
     rf"^(?:s\d{{1,2}}e\d{{1,3}}|\d{{1,2}}x\d{{1,3}}|\d+\.?\s*{_EP_WORD}|{_EP_WORD}\s*\d+)\s*[-–:]\s*(?P<title>.+)$",
     re.I,
 )
-GENERIC_EPISODE_TITLE = re.compile(
+GENERIC_EPISODE_TITLE  = re.compile(
     rf"^(?:"
     rf"s\d{{1,2}}e\d{{1,3}}"
     rf"|\d{{1,2}}x\d{{1,3}}"

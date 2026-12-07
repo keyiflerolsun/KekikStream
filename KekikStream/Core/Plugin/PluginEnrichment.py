@@ -135,6 +135,6 @@ class PluginEnrichmentMixin:
                             if sub.url not in existing_urls:
                                 res.subtitles.append(sub)
             except (httpx.HTTPError, ValueError) as e:
-                konsol.log(f"[yellow][!] Harici Altyazı Arama Hatası ({self.name}): {e}")
+                konsol.log("Harici altyazı aranamadı", {"eklenti" : self.name, "hata" : f"{type(e).__name__}: {e}"}, "uyari")
 
         return results
