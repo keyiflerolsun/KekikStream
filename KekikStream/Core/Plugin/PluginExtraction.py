@@ -15,6 +15,17 @@ class PluginExtractionMixin:
         if overflow > 0:
             del self.failed_extractions[:overflow]
 
+    def _report_failed_extraction(self, extractor: str, hata: Exception):
+        """Düşen kaynağı bildirir: `failure_processor(eklenti, extractor, hata)` bağlıysa kaydı o yazar, yoksa hata olarak yazılır."""
+        if self.failure_processor is not None:
+            try:
+                return self.failure_processor(self.name, extractor, hata)
+            except Exception as islem_hatasi:
+                # İşleyici düşse de öteki kaynakların çıkarımı sürer, düşen kaynak aşağıda yazılır.
+                konsol.log("Hata işleyicisi düştü", {"eklenti" : self.name, "hata" : f"{type(islem_hatasi).__name__}: {islem_hatasi}"}, "hata")
+
+        konsol.log("Extractor hatası", {"eklenti" : self.name, "extractor" : extractor, "hata" : f"{type(hata).__name__}: {hata}"}, "hata")
+
     async def extract(
         self,
         url: str,
@@ -80,6 +91,6 @@ class PluginExtractionMixin:
 
             return data
         except Exception as hata:
-            konsol.log("Extractor hatası", {"eklenti" : self.name, "extractor" : extractor.name, "hata" : f"{type(hata).__name__}: {hata}"}, "hata")
+            self._report_failed_extraction(extractor.name, hata)
             self._record_failed_extraction({"url" : url, "extractor" : extractor.name, "name" : name_override or prefix or "", "error" : str(hata)})
             return None

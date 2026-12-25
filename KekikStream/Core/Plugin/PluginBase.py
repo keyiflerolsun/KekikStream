@@ -28,6 +28,7 @@ class PluginBase(PluginCacheMixin, PluginEnrichmentMixin, PluginResultsMixin, Pl
 
     subtitle_processor = None
     result_processor   = None
+    failure_processor  = None
 
     async def url_update(self, new_url: str):
         self.favicon   = self.favicon.replace(self.main_url, new_url)
