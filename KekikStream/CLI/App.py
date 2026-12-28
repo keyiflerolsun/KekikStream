@@ -41,6 +41,7 @@ class KekikStream:
         """Medya başlığına yeni bilgi ekle"""
         if not new_info:
             return
+
         current = self.media.get_title() or ""
         if new_info not in current:
             self.media.set_title(f"{current} | {new_info}")
@@ -55,6 +56,7 @@ class KekikStream:
         for _ in range(retries):
             with suppress(Exception):
                 return await self.current_plugin.load_item(url)
+
         konsol.print("[bold red]Medya bilgileri yüklenemedi![/bold red]")
         return None
 
@@ -95,6 +97,7 @@ class KekikStream:
                 api_url = await self.ui.prompt_text("API Sunucu Adresi (Örn: https://sunucu.com/api/v1):")
                 if not api_url:
                     return
+
                 api_url = api_url.rstrip("/")
 
             try:
@@ -183,6 +186,7 @@ class KekikStream:
                         ]
                 except Exception as e:
                     konsol.print(f"[bold red]{name} hatası: {e}[/bold red]")
+
                 return []
 
         # Tüm plugin'leri paralel olarak ara
@@ -278,9 +282,9 @@ class KekikStream:
     async def play_next_episode(self):
         """Sonraki bölümü oynat"""
         self.current_episode_index += 1
-        next_ep = self.series_info.episodes[self.current_episode_index]
-        self.episode_title = (f"{next_ep.season}. Sezon {next_ep.episode}. Bölüm" +  (f" - {next_ep.title}" if next_ep.title else ""))
-        links = await self.current_plugin.load_links(next_ep.url)
+        next_ep                     = self.series_info.episodes[self.current_episode_index]
+        self.episode_title          = (f"{next_ep.season}. Sezon {next_ep.episode}. Bölüm" +  (f" - {next_ep.title}" if next_ep.title else ""))
+        links                       = await self.current_plugin.load_links(next_ep.url)
         await self.show_link_options(links)
 
     async def ask_next_episode(self):

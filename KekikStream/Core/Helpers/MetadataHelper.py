@@ -23,6 +23,7 @@ class MetadataHelper:
             data     = response.json() if response.status_code == 200 else None
         except (httpx.HTTPError, ValueError):
             return None
+
         return data if isinstance(data, dict) else None
 
     @staticmethod
@@ -75,25 +76,33 @@ class MetadataHelper:
     async def _resolve_tmdb_id(client: httpx.AsyncClient, info, title: str | None, is_series: bool, lang: str) -> str | None:
         if info.tmdb_id:
             return str(info.tmdb_id)
+
         if info.imdb_id:
             return await MetadataHelper._find_tmdb_id(client, info.imdb_id)
+
         return await MetadataHelper._search_tmdb_id(client, title, info.year, is_series, lang) if title else None
 
     @staticmethod
     def _merge_details(info, details: dict, tmdb_id: str, is_series: bool) -> None:
         if not info.description:
             info.description = details.get("overview") or None
+
         if not info.poster or "favicons" in info.poster:
             if poster_path := details.get("poster_path") or details.get("backdrop_path"):
                 info.poster = f"{MetadataHelper.IMG_BASE}{poster_path}"
+
         if not info.year:
             info.year = (details.get("first_air_date" if is_series else "release_date") or "")[:4] or None
+
         if not info.rating and (rating := details.get("vote_average")):
             info.rating = str(rating)
+
         if not info.tags:
             info.tags = ", ".join(genre["name"] for genre in details.get("genres", []) if genre.get("name")) or None
+
         if not info.duration and not is_series:
             info.duration = details.get("runtime") or None
+
         if not info.actors:
             cast        = details.get("credits", {}).get("cast", [])
             info.actors = ", ".join(person["name"] for person in cast[:10] if person.get("name")) or None
@@ -109,9 +118,11 @@ class MetadataHelper:
         })
         if not data:
             return None
+
         for key in ("movie_results", "tv_results"):
             if results := data.get(key):
                 return str(results[0]["id"]) if results[0].get("id") else None
+
         return None
 
     @staticmethod
@@ -137,6 +148,7 @@ class MetadataHelper:
             title_year = match.group(0)
             if not year:
                 year = title_year
+
             if year and str(year)[:4] == title_year:
                 query = query[:match.start()] + query[match.end():]
 
@@ -150,6 +162,7 @@ class MetadataHelper:
             data           = await MetadataHelper._request_json(client, f"{MetadataHelper.TMDB_BASE}/search/{'tv' if is_series else 'movie'}", request_params)
             if data and (best := MetadataHelper._pick_best_result(data.get("results", []), query, year)):
                 return str(best["id"])
+
         return None
 
     @staticmethod
@@ -180,10 +193,14 @@ class MetadataHelper:
                 # source metadata with a confidently wrong TMDB record.
                 if difference > 1:
                     continue
+
                 year_bonus = 0.15 if difference == 0 else 0.05
+
             scores.append((title_ratio, year_bonus, result))
+
         if not scores:
             return None
+
         # Sıralama title-oranı + yıl bonusuyla; KABUL yalnız title-oranıyla —
         # yıl, zayıf bir başlık eşleşmesini eşiğin üstüne itmemeli (yoksa
         # "The Movie" (2019) → yanlış filme bağlanır).
@@ -195,6 +212,7 @@ class MetadataHelper:
     def extract_season_from_title(title: str) -> tuple[str, int | None]:
         if not (match := SEASON_IN_TITLE.search(title)):
             return title, None
+
         season = int(match.group(1) or match.group(2))
         return SEASON_IN_TITLE.sub("", title).rstrip(" -").strip(), season
 
@@ -221,6 +239,7 @@ class MetadataHelper:
                     if s_num not in abs_cache:
                         got = await MetadataHelper._fetch_season_details(client, tmdb_id, s_num, lang)
                         abs_cache[s_num] = (got or {}).get("episodes", [])
+
                     per_season = abs_no - offset
                     # TMDB bazı dizilerde (One Piece) sezon içinde de MUTLAK
                     # numara kullanıyor; her iki biçimi de dene.
@@ -228,17 +247,22 @@ class MetadataHelper:
                         (e for e in abs_cache[s_num] if e.get("episode_number") in (abs_no, per_season)),
                         None,
                     )
+
                 offset += s_count
+
             return None
 
         for episode in episodes:
             if not episode.episode:
                 continue
+
             match = next((item for item in by_season.get(episode.season or 1, []) if item.get("episode_number") == episode.episode), None)
             if not match and real_seasons and episode.episode > (real_seasons[0][1] or 0):
                 match = await _resolve_absolute(episode.episode)
+
             if not match or not (tmdb_title := match.get("name")):
                 continue
+
             if not episode.title or GENERIC_EPISODE_TITLE.fullmatch(episode.title):
                 episode.title = tmdb_title
 

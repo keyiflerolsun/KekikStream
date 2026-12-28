@@ -15,6 +15,7 @@ def iso8601_duration_minutes(value: object) -> int | None:
     """ISO-8601 süre değerini dakika cinsine çevir (örn. ``PT1H32M`` -> 92)."""
     if not isinstance(value, str):
         return None
+
     match = _RE_ISO_DURATION.fullmatch(value.strip())
     if not match:
         return None
@@ -36,4 +37,5 @@ def json_ld_duration_minutes(schema: object) -> int | None:
     """JSON-LD medya şemasındaki gerçek ``duration``/``timeRequired`` alanını oku."""
     if not isinstance(schema, dict):
         return None
+
     return iso8601_duration_minutes(schema.get("duration") or schema.get("timeRequired"))

@@ -41,6 +41,7 @@ class HTMLHelper(_SelectorMixin, HTMLMetadataMixin, HTMLCardsMixin, HTMLLabelsMi
         txt = self.select_text(selector) if selector else self.html
         if not txt:
             return None
+
         try:
             return json.loads(txt)
         except Exception:

@@ -21,6 +21,7 @@ class PlayabilityHelper:
         if cls._httpx_client is None:
             limits            = httpx.Limits(max_keepalive_connections=20, max_connections=50)
             cls._httpx_client = httpx.AsyncClient(timeout=3.0, follow_redirects=True, verify=False, limits=limits)
+
         return cls._httpx_client
 
     @classmethod
@@ -28,6 +29,7 @@ class PlayabilityHelper:
         """Bağlantıları açık tutan paylaşımlı tarayıcı oturumu istemcisi"""
         if cls._cf_session is None:
             cls._cf_session = AsyncSession(impersonate="firefox", timeout=3.0)
+
         return cls._cf_session
 
     @classmethod
@@ -144,7 +146,9 @@ class PlayabilityHelper:
                 if any(x in text_preview for x in ("forbidden", "unauthorized", "cloudflare", "error", "dns", "yasak", "hata", "bulunamadı")):
                     if "cloudflare" in text_preview or "forbidden" in text_preview:
                         raise httpx.HTTPStatusError("Erişim reddedildi (HTML)", request=response.request, response=response)
+
                     return False, f"Hata Sayfası Döndü (HTML): {text_preview[:80].strip()}"
+
                 return False, "Video beklenirken HTML sayfası döndü"
 
             if "video" in content_type or "octet-stream" in content_type or response.content:
@@ -177,6 +181,7 @@ class PlayabilityHelper:
                     if "html" in content_type:
                         if any(x in text_preview for x in ("forbidden", "unauthorized", "cloudflare", "error", "dns", "yasak", "hata", "bulunamadı")):
                             return False, f"Hata Sayfası Döndü (HTML, tarayıcı oturumu): {text_preview[:80].strip()}"
+
                         return False, "Video beklenirken HTML sayfası döndü (tarayıcı oturumu)"
 
                     if "video" in content_type or "octet-stream" in content_type or response.content:
@@ -192,4 +197,5 @@ class PlayabilityHelper:
                 return False, "Zaman Aşımı (Timeout)"
             elif isinstance(primary_err, httpx.ConnectError):
                 return False, "Sunucuya Bağlanılamadı (Connection Error)"
+
             return False, f"Bağlantı Hatası: {str(primary_err)}"

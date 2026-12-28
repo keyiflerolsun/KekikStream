@@ -14,11 +14,13 @@ def json_ld_rating_value(schema):
     rating = schema.get("aggregateRating") if isinstance(schema, dict) else None
     if not isinstance(rating, dict):
         return None
+
     try:
         score = float(str(rating.get("ratingValue")).replace(",", "."))
         best  = float(rating.get("bestRating") or 10)
         if best != 10 or not 0 < score <= 10:
             return None
+
         return str(rating["ratingValue"]).replace(",", ".")
     except (TypeError, ValueError, OverflowError):
         return None
@@ -39,6 +41,7 @@ class HTMLMetadataMixin:
         ):
             if val := self.select_attr(sel, attr):
                 return html.unescape(val.strip())
+
         return None
 
     @property
@@ -87,6 +90,7 @@ class HTMLMetadataMixin:
             txt = script.text(strip=True)
             if not txt:
                 continue
+
             try:
                 data = json.loads(txt)
                 if isinstance(data, list):

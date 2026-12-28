@@ -16,6 +16,7 @@ class _Kaynak:
     async def extract(self, url, referer=None):
         if self.hata:
             raise self.hata
+
         return ExtractResult(name=self.name, url=url, referer=referer)
 
 

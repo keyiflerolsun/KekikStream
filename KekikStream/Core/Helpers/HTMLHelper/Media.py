@@ -76,6 +76,7 @@ class HTMLMediaMixin:
         # Sayıları ayıkla
         if duration := iso8601_duration_minutes(raw):
             return duration
+
         nums = _RE_DURATION_NUMS.findall(str(raw or ""))
         if not nums:
             return None
@@ -122,5 +123,6 @@ class HTMLMediaMixin:
         """
         if not text:
             return []
+
         matches = _RE_PLAYERJS_SUB.findall(text)
         return [{"name" : name.strip(), "url" : url.strip()} for name, url in matches if url]

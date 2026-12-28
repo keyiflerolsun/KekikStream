@@ -28,10 +28,10 @@ class PluginExtractionMixin:
 
     async def extract(
         self,
-        url: str,
-        referer: str = None,
-        prefix: str | None = None,
-        name_override: str | None = None
+        url           : str,
+        referer       : str        = None,
+        prefix        : str | None = None,
+        name_override : str | None = None
     ) -> ExtractResult | list[ExtractResult] | None:
         """
         Extractor ile video URL'sini çıkarır.
@@ -65,6 +65,7 @@ class PluginExtractionMixin:
                     item.extractor = extractor.name
                     if not item.user_agent:
                         item.user_agent = extractor.httpx.headers.get("User-Agent")
+
                     if name_override:
                         item.name = name_override
                     elif prefix and item.name:
@@ -72,6 +73,7 @@ class PluginExtractionMixin:
                             item.name = prefix
                         else:
                             item.name = f"{prefix} | {item.name}"
+
                 return data
 
             # Tekil öğe ise
@@ -81,6 +83,7 @@ class PluginExtractionMixin:
             data.extractor = extractor.name
             if not data.user_agent:
                 data.user_agent = extractor.httpx.headers.get("User-Agent")
+
             if name_override:
                 data.name = name_override
             elif prefix and data.name:

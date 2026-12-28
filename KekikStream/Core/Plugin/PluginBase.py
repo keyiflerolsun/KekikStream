@@ -36,6 +36,7 @@ class PluginBase(PluginCacheMixin, PluginEnrichmentMixin, PluginResultsMixin, Pl
         self.main_url  = new_url
         if hasattr(self, "_cf_session"):
             self._cf_session.main_url = new_url
+
         if hasattr(self, "httpx"):
             self.httpx.main_url = new_url
 

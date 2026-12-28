@@ -40,11 +40,13 @@ class ExtractorBase(ABC):
     def can_handle_url(self, url: str) -> bool:
         if not isinstance(url, str) or not url:
             return False
+
         try:
             parsed = urlparse(url)
             host   = (parsed.hostname or "").lower().rstrip(".")
             if parsed.scheme not in ("http", "https") or not host:
                 return False
+
             domains = [self.main_url, *getattr(self, "supported_domains", [])]
             for domain in filter(None, domains):
                 candidate = urlparse(domain if "://" in domain else f"https://{domain}")
@@ -53,6 +55,7 @@ class ExtractorBase(ABC):
                     return True
         except ValueError:
             return False
+
         return False
 
     def get_base_url(self, url: str) -> str:
@@ -154,6 +157,7 @@ class ExtractorBase(ABC):
         chain  = _recursive_chain.get()
         if target in chain:
             return None
+
         token = _recursive_chain.set((*chain, target))
         try:
             return await extractor.extract(url, referer=referer)

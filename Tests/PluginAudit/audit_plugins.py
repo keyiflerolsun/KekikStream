@@ -65,6 +65,7 @@ class PluginAuditor:
         except Exception as e:
             if plugin_name not in self.results:
                 self.results[plugin_name] = {}
+
             self.results[plugin_name][category] = {
                 "url"      : url,
                 "category" : category,
@@ -127,6 +128,7 @@ class PluginAuditor:
                 if instance:
                     await self.audit_plugin(name, instance, progress)
                     await instance.close()
+
                 progress.advance(main_task)
 
         # Özet Tablosu

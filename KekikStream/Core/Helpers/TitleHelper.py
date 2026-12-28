@@ -162,6 +162,7 @@ def clean_episode_title(series_title: str | None, title: str | None) -> str | No
     """
     if not title:
         return None
+
     cleaned = clean_title(title)
     if not cleaned:
         return None

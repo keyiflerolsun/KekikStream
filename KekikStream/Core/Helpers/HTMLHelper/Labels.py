@@ -15,10 +15,13 @@ class HTMLLabelsMixin:
             text = curr.select_text() or ""
             if curr.tag in ("dt", "th") or (curr.tag in ("span", "strong", "b", "label") and text.endswith(":")):
                 break
+
             if curr.tag != "-comment":
                 yield curr
+
             if curr.tag in ("div", "p", "ul", "ol") or (label_el.tag in ("td", "th", "dt") and curr.tag in ("td", "dd")):
                 break
+
             curr = curr.next
 
     def meta_value(self, label: str, container_selector: str | None = None) -> str | None:
@@ -74,6 +77,7 @@ class HTMLLabelsMixin:
         for root in targets:
             if not root:
                 continue
+
             for label_el in root.select("span, strong, b, label, dt, td, div.f-info-label, div.fi-label"):
                 if needle in (label_el.select_text() or "").casefold():
                     # Aynı ebeveyndeki diğer metadata satırlarının linklerini alma.
@@ -84,6 +88,7 @@ class HTMLLabelsMixin:
                                 links.append(text)
                         else:
                             links.extend(node.select_texts("a"))
+
                     if links:
                         return links
 
@@ -91,6 +96,7 @@ class HTMLLabelsMixin:
                     raw = self.meta_value(label, container_selector=container_selector)
                     if not raw:
                         return []
+
                     return [x.strip() for x in raw.split(sep) if x.strip()]
 
         return []

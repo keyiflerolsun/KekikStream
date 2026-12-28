@@ -21,6 +21,7 @@ _TR_CHAR_MAP = str.maketrans({
 def normalize_search_text(value: str) -> str:
     if not value:
         return ""
+
     text = str(value).translate(_TR_CHAR_MAP)
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
@@ -55,6 +56,7 @@ def calculate_similarity_score(title: str, query: str) -> int:
         coverage_score = int((common / len(q_tokens)) * 520)
         if t.startswith(q_tokens[0]):
             coverage_score += 80
+
         score = max(score, coverage_score)
 
     return score

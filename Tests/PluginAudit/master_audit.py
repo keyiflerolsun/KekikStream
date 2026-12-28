@@ -75,6 +75,7 @@ class MasterAuditor:
                     count = await self.check_category(instance, u, n)
                     if count > 0:
                         working_cats.append((u, n))
+
                     return count
 
                 cat_tasks   = [check_and_track(url, cat_name) for url, cat_name in cats.items()]
@@ -161,12 +162,14 @@ class MasterAuditor:
                 cats = r.get("categories", {"working" : 0})
                 lc   = r.get("lifecycle", {})
                 return cats["working"] + sum(2 for v in lc.values() if v == "✅")
+
             names_to_show = sorted(self.results.keys(), key=sort_key, reverse=True)
 
         for name in names_to_show:
             r = self.results.get(name)
             if not r:
                 continue
+
             cats    = r.get("categories", {"working" : 0, "total" : 0})
             lc      = r.get("lifecycle", {})
             cat_str = f"{cats['working']}/{cats['total']}"
@@ -185,6 +188,7 @@ class MasterAuditor:
                 status = "[bold green]Stabil[/]"
 
             table.add_row(name, cat_str, lc.get("main_page", "-"), lc.get("search", "-"), lc.get("load_item", "-"), lc.get("load_links", "-"), status)
+
         return table
 
     def make_stats(self):
@@ -225,6 +229,7 @@ class MasterAuditor:
         konsol.print("\n[bold green]─ Denetim Tamamlandı ─[/]\n", self.generate_table(limit_view=False))
         with open("master_audit_results.json", "w", encoding="utf-8") as f:
             json.dump(self.results, f, ensure_ascii=False, indent=2)
+
         konsol.print("\n[*] Detaylı rapor [bold cyan]master_audit_results.json[/] dosyasına kaydedildi.")
 
 if __name__ == "__main__":

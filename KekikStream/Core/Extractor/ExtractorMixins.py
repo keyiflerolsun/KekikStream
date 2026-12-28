@@ -52,10 +52,13 @@ class SecuredLinkExtractor(ExtractorBase):
         """URL'den video ID'sini çıkar."""
         if "video/" in url:
             return url.split("video/")[-1].split("?")[0]
+
         if "hdplayer/" in url:
             return url.split("hdplayer/")[-1].split("?")[0]
+
         if "player/" in url:
             return url.split("player/")[-1].split("?")[0]
+
         if "?data=" in url:
             return url.split("?data=")[-1].split("&")[0]
 
@@ -366,6 +369,7 @@ class NonceDecryptExtractor(ExtractorBase):
         m = re.search(r"/([a-z]{2,3})-\d+\.vtt", url)
         if m:
             return self._LANG_MAP.get(m.group(1))
+
         return None
 
     def _parse_subtitles(self, data: dict) -> list[Subtitle]:
@@ -412,6 +416,7 @@ class NonceDecryptExtractor(ExtractorBase):
             api_resp = await self.httpx.get(f"{base_url}/{path}/getSources?id={v_id}&_k={nonce}", headers=headers)
             if api_resp.status_code != 200:
                 raise Exception("API error")
+
             data = api_resp.json()
         except Exception:
             api_resp = await self.async_cf_get(f"{base_url}/{path}/getSources?id={v_id}&_k={nonce}", headers=headers)

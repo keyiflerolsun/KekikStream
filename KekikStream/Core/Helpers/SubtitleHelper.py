@@ -10,10 +10,10 @@ class SubtitleHelper:
 
     @staticmethod
     async def fetch_external_subtitles(
-        imdb_id: str | None = None,
-        tmdb_id: str | None = None,
-        season: int | None = None,
-        episode: int | None = None
+        imdb_id : str | None = None,
+        tmdb_id : str | None = None,
+        season  : int | None = None,
+        episode : int | None = None
     ) -> list[Subtitle]:
         """Wyzie ve OpenSubtitles üzerinden altyazı çeker, dilleri filtreler ve sınırlandırır."""
         subtitles = []
@@ -75,6 +75,7 @@ class SubtitleHelper:
                 if lang_code in lang_data["codes"]:
                     if len(lang_data["list"]) < 2:
                         lang_data["list"].append(sub)
+
                     break  # Eşleşen dil bulundu, iç döngüden çık
 
         # Tüm listeleri birleştirip tek bir liste olarak döndür
@@ -88,6 +89,7 @@ class SubtitleHelper:
         }
         if season is not None:
             params["season"] = season
+
         if episode is not None:
             params["episode"] = episode
 
@@ -111,7 +113,9 @@ class SubtitleHelper:
                     else:
                         sep = "&" if "?" in url else "?"
                         url = f"{url}{sep}encoding=ISO-8859-9"
+
                 results.append(Subtitle(name=f"Wyzie | {lang.upper()}", url=url))
+
         return results
 
     @staticmethod
@@ -134,4 +138,5 @@ class SubtitleHelper:
             lang = item.get("lang") or "Altyazı"
             if url:
                 results.append(Subtitle(name=f"OpenSub | {lang.upper()}", url=url))
+
         return results

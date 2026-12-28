@@ -30,6 +30,7 @@ class HTMLIdentifiersMixin:
         if target_text:
             if m := _RE_IMDB_URL.search(target_text):
                 return m.group(1)
+
             if m := _RE_IMDB_ID.search(target_text):
                 return m.group(1)
 
@@ -37,17 +38,21 @@ class HTMLIdentifiersMixin:
             el = self.select_first(sel)
             if not el:
                 continue
+
             # Attribute'ları kontrol et
             for attr in ("href", "data-imdb", "data-id", "data-imdb-id", "content"):
                 if val := el.attrs.get(attr):
                     if m := _RE_IMDB_URL.search(val):
                         return m.group(1)
+
                     if m := _RE_IMDB_ID.search(val):
                         return m.group(1)
+
             # Text içeriğini kontrol et
             txt = el.text(strip=True)
             if m := _RE_IMDB_URL.search(txt):
                 return m.group(1)
+
             if m := _RE_IMDB_ID.search(txt):
                 return m.group(1)
 
@@ -83,12 +88,15 @@ class HTMLIdentifiersMixin:
             el = self.select_first(sel)
             if not el:
                 continue
+
             for attr in ("href", "data-tmdb", "data-id", "data-tmdb-id", "content"):
                 if val := el.attrs.get(attr):
                     if value := extract_tmdb_id_text(val):
                         return value
+
                     if val.isdigit():
                         return val
+
             txt = el.text(strip=True)
             if value := extract_tmdb_id_text(txt):
                 return value

@@ -46,6 +46,7 @@ class PluginResultsMixin:
             if k and k not in seen:
                 uniques.append(res)
                 seen.add(k)
+
         return uniques
 
     @staticmethod
@@ -68,6 +69,7 @@ class PluginResultsMixin:
             except asyncio.CancelledError:
                 if not entered and asyncio.iscoroutine(coro):
                     coro.close()
+
                 raise
 
         return await asyncio.gather(*(limited(t) for t in tasks))
@@ -93,6 +95,7 @@ class PluginResultsMixin:
             for token in tokens:
                 if token in keywords:
                     return lang
+
         return f"other:{base.strip()}"
 
     @staticmethod
@@ -146,6 +149,7 @@ class PluginResultsMixin:
             count  = bucket_counts.get(bucket, 0)
             if count >= max_per_language:
                 continue
+
             bucket_counts[bucket] = count + 1
             final_subs.append(sub)
 

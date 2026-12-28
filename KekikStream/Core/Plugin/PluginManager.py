@@ -7,12 +7,12 @@ from ..Extractor.ExtractorManager import ExtractorManager
 class PluginManager:
     def __init__(
         self,
-        plugin_dir = "Plugins",
-        ex_manager: str | ExtractorManager = "Extractors",
-        proxy: str | dict | None = None,
-        subtitle_processor = None,
-        result_processor   = None,
-        failure_processor  = None
+        plugin_dir                                  = "Plugins",
+        ex_manager         : str | ExtractorManager = "Extractors",
+        proxy              : str | dict | None      = None,
+        subtitle_processor                          = None,
+        result_processor                            = None,
+        failure_processor                           = None
     ):
         # Eklenti yükleyiciyi başlat ve tüm eklentileri yükle
         self.plugin_loader = PluginLoader(plugin_dir, ex_manager=ex_manager, proxy=proxy)
@@ -20,9 +20,11 @@ class PluginManager:
         if subtitle_processor is not None:
             for plugin in self.plugins.values():
                 plugin.subtitle_processor = subtitle_processor
+
         if result_processor is not None:
             for plugin in self.plugins.values():
                 plugin.result_processor = result_processor
+
         if failure_processor is not None:
             for plugin in self.plugins.values():
                 plugin.failure_processor = failure_processor

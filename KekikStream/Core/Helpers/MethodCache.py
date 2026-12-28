@@ -22,13 +22,13 @@ class MethodCache:
     async def run(
         self,
         *,
-        namespace: str,
-        method_name: str,
-        key: str,
-        producer: Callable[[], Awaitable[object]],
-        should_cache: Callable[[object], bool] | None = None,
-        ttl: int = 3600,
-        max_entries: int = 512,
+        namespace    : str,
+        method_name  : str,
+        key          : str,
+        producer     : Callable[[], Awaitable[object]],
+        should_cache : Callable[[object], bool] | None = None,
+        ttl          : int                             = 3600,
+        max_entries  : int                             = 512,
     ) -> object:
         """Aynı namespace+method+key çağrıları için TTL cache uygula."""
         if ttl <= 0:
@@ -37,6 +37,7 @@ class MethodCache:
         async def cached_producer():
             if self.backend is None:
                 return await producer()
+
             return await self.backend.run(namespace=namespace, method_name=method_name, key=key, producer=producer, should_cache=should_cache, ttl=ttl)
 
         bucket_key = (namespace, method_name)
@@ -64,8 +65,10 @@ class MethodCache:
                 async with self._lock:
                     if self._inflight.get(bucket_key, {}).get(key) is inflight:
                         self._inflight[bucket_key].pop(key, None)
+
                 if not inflight.done():
                     inflight.cancel()
+
             raise
 
         if is_owner:
@@ -73,10 +76,12 @@ class MethodCache:
             async with self._lock:
                 if self._inflight.get(bucket_key, {}).get(key) is inflight:
                     self._inflight[bucket_key].pop(key, None)
+
                 cacheable = should_cache(payload) if callable(should_cache) else True
                 if cacheable:
                     self._cache.setdefault(bucket_key, {})[key] = (monotonic() + ttl, cached_payload)
                     self._prune_bucket(bucket_key, monotonic(), max_entries)
+
             return self._clone_payload(cached_payload)
 
         return self._clone_payload(payload)
@@ -85,10 +90,13 @@ class MethodCache:
     def _clone_payload(payload: object) -> object:
         if isinstance(payload, list):
             return [MethodCache._clone_payload(item) for item in payload]
+
         if isinstance(payload, dict):
             return {key : MethodCache._clone_payload(value) for key, value in payload.items()}
+
         if hasattr(payload, "model_copy"):
             return payload.model_copy(deep=True)
+
         return deepcopy(payload)
 
     def _prune_bucket(self, bucket_key: tuple[str, str], now: float, max_entries: int):

@@ -66,8 +66,10 @@ class PluginValidator:
         elif isinstance(obj, Episode):
             if obj.season is None:
                 issues.append("season boş")
+
             if obj.episode is None:
                 issues.append("episode boş")
+
             if not obj.url:
                 issues.append("url boş")
 
@@ -103,8 +105,10 @@ class PluginValidator:
             issues = []
             if not random_item.title:
                 issues.append("title boş")
+
             if not random_item.url:
                 issues.append("url boş")
+
             if not random_item.category:
                 issues.append("category boş")
 
@@ -148,6 +152,7 @@ class PluginValidator:
             issues = []
             if not random_item.title:
                 issues.append("title boş")
+
             if not random_item.url:
                 issues.append("url boş")
 
@@ -231,6 +236,7 @@ class PluginValidator:
             issues = []
             if not first_link.url:
                 issues.append("url boş")
+
             if not first_link.name:
                 issues.append("name boş")
 
@@ -313,6 +319,7 @@ class PluginValidator:
 
                     if load_links_result.get("links"):
                         self._write_extract_rows(plugin_name, load_links_result["links"])
+
                     if plugin.failed_extractions:
                         self._write_failed_extractions(plugin_name, plugin.failed_extractions)
 
@@ -320,6 +327,7 @@ class PluginValidator:
         for key, val in validation_results.items():
             if key == "plugin_name" or key == "overall_status":
                 continue
+
             if val and val["status"] in ["❌", "⚠️"]:
                 validation_results["overall_status"] = val["status"]
                 if val["status"] == "❌":
@@ -368,7 +376,9 @@ async def main():
         for name in plugin_name:
             if name not in validator.plugins.get_plugin_names():
                 continue
+
             validator.results[name] = await validator.validate_plugin(name)
+
         validator.print_summary()
         return
 

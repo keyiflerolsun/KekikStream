@@ -18,6 +18,7 @@ class PluginEnrichmentMixin:
                 if item:
                     item                   = await self.enrich_metadata(item)
                     self._last_loaded_item = item
+
                 return item
 
             wrapped_load_item.__wb_wrapped__ = True
@@ -34,6 +35,7 @@ class PluginEnrichmentMixin:
                         main_item_url = main_item_url.split(marker, 1)[0]
                         if not main_item_url.endswith("/"):
                             main_item_url += "/"
+
                         break
 
                 cached_item = getattr(self, "_last_loaded_item", None)
@@ -60,10 +62,12 @@ class PluginEnrichmentMixin:
                     playability_results = await asyncio.gather(*playability_tasks)
 
                     results = [item for item, (is_playable, _) in zip(results, playability_results) if is_playable]
+
                 results = await self.finalize_subtitles(results, url=url, imdb_id=imdb_id, tmdb_id=tmdb_id)
                 results = self.deduplicate(results)
                 if self.result_processor is not None:
                     results = self.result_processor(results)
+
                 results = self.sync_subtitles(results)
                 return results
 
@@ -84,12 +88,12 @@ class PluginEnrichmentMixin:
 
     async def finalize_subtitles(
         self,
-        results: list[ExtractResult],
-        url: str | None = None,
-        imdb_id: str | None = None,
-        tmdb_id: str | None = None,
-        season: int | None = None,
-        episode: int | None = None
+        results : list[ExtractResult],
+        url     : str | None = None,
+        imdb_id : str | None = None,
+        tmdb_id : str | None = None,
+        season  : int | None = None,
+        episode : int | None = None
     ) -> list[ExtractResult]:
         """Harici altyazıları çekip sonuçlara ekler."""
         if not results:
@@ -129,6 +133,7 @@ class PluginEnrichmentMixin:
                     for res in results:
                         if res.subtitles is None:
                             res.subtitles = []
+
                         # Tekrar eden altyazıları eklemeyelim
                         existing_urls = {sub.url for sub in res.subtitles}
                         for sub in ext_subs:

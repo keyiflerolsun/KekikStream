@@ -49,6 +49,7 @@ class _MetadataInfo(BaseModel):
     def join_values(cls, value):
         if isinstance(value, list):
             return ", ".join(str(item) for item in value if item) or None
+
         return value
 
     @field_validator("rating", "year", mode="before")
@@ -62,10 +63,12 @@ class _MetadataInfo(BaseModel):
         self.title = strip_title_episode_marker(clean_title(self.title, year=self.year))
         for field in ("actors", "tags"):
             setattr(self, field, normalize_empty(getattr(self, field)))
+
         self.description = normalize_description(self.description, self.title)
         self.rating      = normalize_rating(self.rating)
         if self.duration == 0:
             self.duration = None
+
         return self
 
 
@@ -91,6 +94,7 @@ class Episode(BaseModel):
             self.title = " ".join(self.title.split())
             if match := EPISODE_DISPLAY_PREFIX.fullmatch(self.title):
                 self.title = match.group("title").strip() or None
+
             if self.title and GENERIC_EPISODE_TITLE.fullmatch(self.title):
                 self.title = None
 
@@ -105,7 +109,9 @@ class SeriesInfo(_MetadataInfo):
     def normalize_episodes(self):
         if not self.episodes:
             return self
+
         for episode in self.episodes:
             episode.title = clean_episode_title(self.title, episode.title)
+
         self.episodes.sort(key=lambda ep: (ep.season or 0, ep.episode or 0))
         return self

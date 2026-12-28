@@ -13,6 +13,7 @@ def _optional_text(value: str | None) -> str | None:
     """HTML metnini boş değer üretmeden normalize et."""
     if not value:
         return None
+
     return html.unescape(value).strip() or None
 
 
@@ -23,8 +24,11 @@ def _poster_attr(attrs: dict) -> str | None:
                 parts = value.split(",", 1)[0].split()
                 if not parts:
                     continue
+
                 value = parts[0]
+
             return value
+
     return None
 
 
@@ -46,6 +50,7 @@ class _SelectorMixin:
         """Zorunlu metni döndür; yoksa seçiciyi içeren açık bir hata üret."""
         if value := self.select_text(selector):
             return value
+
         raise ValueError(f"{field} bulunamadı: {selector or 'mevcut düğüm'}")
 
     def select_texts(self, selector: str) -> list[str]:
@@ -148,6 +153,7 @@ class NodeHelper(_SelectorMixin):
         txt = self.select_text(selector) if selector else self.text(strip=True)
         if not txt:
             return None
+
         try:
             return json.loads(txt)
         except Exception:

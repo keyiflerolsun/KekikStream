@@ -36,6 +36,7 @@ class VideoPlayerExtractor(ExtractorBase):
 
         if "turkcedublaj" in key.lower():
             return "Dublaj"
+
         if "turkcealtyazi" in key.lower():
             return "Altyazı"
 

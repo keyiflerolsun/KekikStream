@@ -29,6 +29,7 @@ class PluginCacheMixin:
         original_method = getattr(self, method_name, None)
         if not callable(original_method):
             return
+
         if getattr(original_method, "__wb_cached_method__", False):
             return
 
@@ -58,6 +59,7 @@ class PluginCacheMixin:
         for name in names:
             if name in kwargs:
                 return kwargs[name]
+
         return args[pos] if len(args) > pos else default
 
     def _cache_key_search(self, *args, **kwargs) -> str:
@@ -90,6 +92,8 @@ class PluginCacheMixin:
     def _should_cache_load_item(payload) -> bool:
         if payload is None:
             return False
+
         if isinstance(payload, dict):
             return bool(payload)
+
         return True

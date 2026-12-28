@@ -59,6 +59,7 @@ class RemotePlugin(PluginBase):
 
         if "episodes" in data:
             return SeriesInfo(**data)
+
         return MovieInfo(**data)
 
     async def load_links(self, url: str) -> list[ExtractResult]:
