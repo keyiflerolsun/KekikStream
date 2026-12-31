@@ -114,4 +114,5 @@ class SeriesInfo(_MetadataInfo):
             episode.title = clean_episode_title(self.title, episode.title)
 
         self.episodes.sort(key=lambda ep: (ep.season or 0, ep.episode or 0))
+
         return self

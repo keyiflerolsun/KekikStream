@@ -206,6 +206,7 @@ class MetadataHelper:
         # "The Movie" (2019) → yanlış filme bağlanır).
         title_ratio, year_bonus, result = max(scores, key=lambda item: item[0] + item[1])
         threshold = max(MetadataHelper.SIMILARITY_THRESHOLD, 0.65) if year_key else MetadataHelper.SIMILARITY_THRESHOLD
+
         return result if title_ratio >= threshold else None
 
     @staticmethod
@@ -214,6 +215,7 @@ class MetadataHelper:
             return title, None
 
         season = int(match.group(1) or match.group(2))
+
         return SEASON_IN_TITLE.sub("", title).rstrip(" -").strip(), season
 
     @staticmethod
@@ -241,6 +243,7 @@ class MetadataHelper:
                         abs_cache[s_num] = (got or {}).get("episodes", [])
 
                     per_season = abs_no - offset
+
                     # TMDB bazı dizilerde (One Piece) sezon içinde de MUTLAK
                     # numara kullanıyor; her iki biçimi de dene.
                     return next(

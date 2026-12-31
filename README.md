@@ -38,7 +38,7 @@ KekikStream, Türkçe medya kaynaklarını tek CLI arayüzünde toplayarak hızl
 
 ## 🚀 Hızlı Başlangıç
 
-> Gereksinimler: Python 3.11+, sistemde VLC veya MPV kurulu olmalı (Android için MX Player + ADB).
+> Gereksinimler: Python 3.14+, sistemde VLC veya MPV kurulu olmalı (Android için MX Player + ADB).
 
 ```bash
 # Kurulum
@@ -193,12 +193,12 @@ graph TB
 KekikStream/
 ├── KekikStream/
 │   ├── Core/              # Temel sınıflar
-│   ├── Libs/              # Yardımcı kütüphaneler
+│   ├── CLI/               # Terminal uygulaması
 │   ├── Plugins/           # Medya kaynak pluginleri
 │   ├── Extractors/        # Video extractorları
 │   └── __init__.py        # CLI entry point
 ├── Tests/                 # Örnek kullanım
-└── requirements.txt
+└── pyproject.toml
 ```
 
 ### Yeni Plugin Ekleme

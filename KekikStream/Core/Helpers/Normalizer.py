@@ -18,6 +18,7 @@ def normalize_empty(value: str | None) -> str | None:
         return value
 
     value = value.strip()
+
     return None if value.casefold() in _EMPTY_VALUES else value
 
 
@@ -44,6 +45,7 @@ def normalize_year(value: str | int | None) -> str | None:
         return None
 
     year = int(value)
+
     return value if 1888 <= year <= date.today().year + 10 else None
 
 

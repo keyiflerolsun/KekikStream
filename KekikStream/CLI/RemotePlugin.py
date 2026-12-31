@@ -32,6 +32,7 @@ class RemotePlugin(PluginBase):
         )
         req.raise_for_status()
         data = req.json().get("result", [])
+
         return [MainPageResult(**item) for item in data] if data else []
 
     async def search(self, query: str) -> list[SearchResult]:
@@ -43,6 +44,7 @@ class RemotePlugin(PluginBase):
         )
         req.raise_for_status()
         data = req.json().get("result", [])
+
         return [SearchResult(**item) for item in data] if data else []
 
     async def load_item(self, url: str) -> MovieInfo | SeriesInfo | None:
@@ -71,4 +73,5 @@ class RemotePlugin(PluginBase):
         )
         req.raise_for_status()
         data = req.json().get("result", [])
+
         return [ExtractResult(**item) for item in data] if data else []

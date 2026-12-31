@@ -69,6 +69,7 @@ class PluginEnrichmentMixin:
                     results = self.result_processor(results)
 
                 results = self.sync_subtitles(results)
+
                 return results
 
             wrapped_load_links.__wb_wrapped__ = True
@@ -84,6 +85,7 @@ class PluginEnrichmentMixin:
             "ta" : "ta-IN", "ms": "ms-MY", "hi": "hi-IN", "id": "id-ID",
         }
         tmdb_lang = lang_map.get((self.language or "en")[:2].lower(), "en-US")
+
         return await MetadataHelper.enrich_metadata(info, lang=tmdb_lang)
 
     async def finalize_subtitles(

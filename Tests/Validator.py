@@ -83,6 +83,7 @@ class PluginValidator:
             if not plugin.main_page:
                 result["status"] = "⚠️"
                 result["message"] = "main_page tanımlı değil"
+
                 return result
 
             main_page_items = list(plugin.main_page.items())
@@ -92,6 +93,7 @@ class PluginValidator:
             if not items:
                 result["status"] = "⚠️"
                 result["message"] = "İçerik bulunamadı"
+
                 return result
 
             # İlk öğeyi kontrol et
@@ -134,6 +136,7 @@ class PluginValidator:
             if not hasattr(plugin, 'search') or not callable(getattr(plugin, 'search', None)):
                 result["status"] = "⚠️"
                 result["message"] = "search metodu yok"
+
                 return result
 
             items = await plugin.search(query)
@@ -141,6 +144,7 @@ class PluginValidator:
             if not items:
                 result["status"] = "⚠️"
                 result["message"] = "Sonuç bulunamadı"
+
                 return result
 
             random_item = choice(items)
@@ -228,6 +232,7 @@ class PluginValidator:
             if not links:
                 result["status"] = "⚠️"
                 result["message"] = "Link bulunamadı"
+
                 return result
 
             first_link = choice(links)
@@ -278,13 +283,13 @@ class PluginValidator:
         }
 
         # 1. get_main_page testi
-        konsol.log("[yellow]▶ get_main_page test ediliyor...")
+        konsol.log("Deneniyor", {"metot" : "get_main_page"})
         main_page_result = await self.test_get_main_page(plugin)
         validation_results["get_main_page"] = main_page_result
         konsol.log(f"  {main_page_result['status']} {main_page_result['message']}")
 
         # 2. search testi
-        konsol.log("[yellow]▶ search test ediliyor...")
+        konsol.log("Deneniyor", {"metot" : "search"})
         search_result = await self.test_search(plugin)
         validation_results["search"] = search_result
         konsol.log(f"  {search_result['status']} {search_result['message']}")
@@ -297,7 +302,7 @@ class PluginValidator:
             test_url = search_result["data"].url
 
         if test_url:
-            konsol.log("[yellow]▶ load_item test ediliyor...")
+            konsol.log("Deneniyor", {"metot" : "load_item"})
             load_item_result = await self.test_load_item(plugin, test_url)
             validation_results["load_item"] = load_item_result
             konsol.log(f"  {load_item_result['status']} {load_item_result['message']}")
@@ -310,8 +315,8 @@ class PluginValidator:
                         link_url = choice(load_item_result["data"].episodes).url
 
                 if link_url:
-                    konsol.log("[yellow]▶ load_links test ediliyor...")
-                    konsol.log(f"[dim]URL: {link_url}[/]")
+                    konsol.log("Deneniyor", {"metot" : "load_links"})
+                    konsol.log("Adres", {"url" : link_url})
                     plugin.failed_extractions = []
                     load_links_result = await self.test_load_links(plugin, link_url)
                     validation_results["load_links"] = load_links_result
@@ -380,6 +385,7 @@ async def main():
             validator.results[name] = await validator.validate_plugin(name)
 
         validator.print_summary()
+
         return
 
     for plugin_name in validator.plugins.get_plugin_names():
@@ -387,7 +393,7 @@ async def main():
             result = await validator.validate_plugin(plugin_name)
             validator.results[plugin_name] = result
         except Exception as e:
-            konsol.log(f"[red]✗ {plugin_name} genel hata: {e}")
+            konsol.log("Eklenti düştü", {"eklenti" : plugin_name}, error=e)
             validator.results[plugin_name] = {
                 "plugin_name"    : plugin_name,
                 "overall_status" : "❌",

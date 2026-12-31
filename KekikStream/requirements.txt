@@ -1,8 +1,10 @@
 setuptools
 wheel
-Kekik
+Kekik[cache,sifreleme]
 httpx
+curl_cffi
 selectolax
+cryptography
 pydantic
 InquirerPy
 yt-dlp

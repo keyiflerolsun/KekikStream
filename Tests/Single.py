@@ -1,5 +1,7 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
+"""Tek eklentiyi baştan sona dener: `python Tests/Single.py <Eklenti>` (adsız: ilk eklenti)."""
+
 # -- Ana dizine geçip path ekle
 import sys, os
 
@@ -11,52 +13,55 @@ sys.path.append(root_dir)
 
 from KekikStream.CLI  import konsol
 from asyncio          import run
-from KekikStream.Core import MovieInfo, SeriesInfo
+from KekikStream.Core import PluginBase, PluginManager, SeriesInfo
 
-from KekikStream.Plugins.FilmMakinesi import FilmMakinesi
 
-async def main():
-    plugin = FilmMakinesi()
-
-    konsol.log(f"[red]main_url    » [purple]{plugin.main_url}")
-    konsol.log(f"[red]favicon     » [purple]{plugin.favicon}")
-    konsol.log(f"[red]description » [purple]{plugin.description}")
+async def try_plugin(plugin: PluginBase):
+    """İlk dolu kategorinin ilk içeriğini açar ve ilk bağlantısını oynatır."""
+    konsol.log(plugin.name, {"main_url" : plugin.main_url, "favicon" : plugin.favicon, "description" : plugin.description})
 
     for url, category in plugin.main_page.items():
-        konsol.log(f"[red]Kategori    » [purple]{category:<12} » {url}")
-        icerikler = await plugin.get_main_page(1, url, category)
-        if not icerikler:
+        konsol.log("Kategori", {"ad" : category, "url" : url})
+        items = await plugin.get_main_page(1, url, category)
+        if not items:
             continue
 
-        for icerik in icerikler:
-            konsol.log(icerik)
+        konsol.print(items[0])
+        detail = await plugin.load_item(items[0].url)
+        konsol.print(detail)
+        if not detail:
+            return
 
-            detay = await plugin.load_item(icerik.url)
-            konsol.log(detay)
+        is_series = isinstance(detail, SeriesInfo)
+        if is_series and not detail.episodes:
+            konsol.log("Bölüm bulunamadı", {"dizi" : detail.title}, "uyari")
+            return
 
-            if isinstance(detay, MovieInfo):
-                konsol.log(f"[red]Film        » [purple]{detay.title}")
-                icerikler = await plugin.load_links(detay.url)
-            elif isinstance(detay, SeriesInfo):
-                konsol.log(f"[red]Dizi        » [purple]{detay.title}")
-                bolum     = detay.episodes[0]
-                icerikler = await plugin.load_links(bolum.url)
+        links = await plugin.load_links(detail.episodes[0].url if is_series else detail.url)
+        if not links:
+            konsol.log("Bağlantı bulunamadı", {"içerik" : detail.title}, "uyari")
+            return
 
-            for link in icerikler:
-                konsol.log(f"[red]icerik_link » [purple]{link.get('url')}")
+        konsol.log("Bağlantı", {"ad" : links[0].name, "url" : links[0].url})
+        await plugin.play(**links[0].model_dump())
 
-                await plugin.play(
-                    name      = link.get("name"),
-                    url       = link.get("url"),
-                    referer   = link.get("referer"),
-                    subtitles = link.get("subtitles")
-                )
+        return
 
-                break
+    konsol.log("Dolu kategori yok", {"eklenti" : plugin.name}, "uyari")
 
-            break
 
-        break
+async def main():
+    plugins = PluginManager()
+    names   = sys.argv[1:2] or plugins.get_plugin_names()[:1]
+    try:
+        for name in names:
+            if plugin := plugins.select_plugin(name):
+                await try_plugin(plugin)
+            else:
+                konsol.log("Eklenti yok", {"istenen" : name, "olanlar" : ", ".join(plugins.get_plugin_names())}, "hata")
+    finally:
+        await plugins.close_plugins()
+
 
 if __name__ == "__main__":
     run(main())

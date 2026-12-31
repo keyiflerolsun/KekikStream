@@ -58,6 +58,7 @@ class KekikStream:
                 return await self.current_plugin.load_item(url)
 
         konsol.print("[bold red]Medya bilgileri yüklenemedi![/bold red]")
+
         return None
 
     async def start(self):
@@ -274,6 +275,7 @@ class KekikStream:
             if ep.url == selected:
                 self.current_episode_index = idx
                 self.episode_title         = (f"{ep.season}. Sezon {ep.episode}. Bölüm" +  (f" - {ep.title}" if ep.title else ""))
+
                 break
 
         links = await self.current_plugin.load_links(selected)
@@ -342,6 +344,7 @@ class KekikStream:
             referer    = selected.referer,
             subtitles  = selected.subtitles or []
         )
+
         return await self.content_finished()
 
     async def play_with_extractor(self, links: list[ExtractResult], mapping: dict):

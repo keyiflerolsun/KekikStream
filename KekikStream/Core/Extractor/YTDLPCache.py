@@ -32,4 +32,5 @@ def get_ytdlp_extractors() -> list:
         konsol.log("yt-dlp extractor önbelleği kurulamadı", {"hata" : f"{type(e).__name__}: {e}"}, "hata")
         _YTDLP_EXTRACTORS_CACHE = []
         _CACHE_INITIALIZED      = True
+
         return []

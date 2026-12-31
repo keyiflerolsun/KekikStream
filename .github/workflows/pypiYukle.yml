@@ -16,5 +16,7 @@ jobs:
   PyPIYukleyici:
     name: 📦 KekikStream
     uses: keyiflerolsun/Kekik/.github/workflows/pypiOrtak.yml@master
+    with:
+      test: uv run python -m unittest discover -s Tests -p "test_*.py"
     secrets:
       PYPI_PASSWORD: ${{ secrets.PYPI_PASSWORD }}

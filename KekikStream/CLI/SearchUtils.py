@@ -26,6 +26,7 @@ def normalize_search_text(value: str) -> str:
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
     text = text.casefold()
+
     return re.sub(r"\s+", " ", text).strip()
 
 def tokenize_search_text(value: str) -> list[str]:

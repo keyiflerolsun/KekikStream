@@ -161,6 +161,7 @@ class MasterAuditor:
                 r    = self.results.get(n, {})
                 cats = r.get("categories", {"working" : 0})
                 lc   = r.get("lifecycle", {})
+
                 return cats["working"] + sum(2 for v in lc.values() if v == "✅")
 
             names_to_show = sorted(self.results.keys(), key=sort_key, reverse=True)
@@ -200,6 +201,7 @@ class MasterAuditor:
             Panel(f"[bold green]{working}[/]\n[dim]Çalışan[/]", border_style="green"),
             Panel(f"[bold gold1]{perfect}[/]\n[dim]Kusursuz[/]", border_style="gold1"),
         ]
+
         return Columns(stats, expand=True)
 
     def make_layout(self, progress: Progress):

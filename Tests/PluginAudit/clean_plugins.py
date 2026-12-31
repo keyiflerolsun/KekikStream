@@ -4,7 +4,7 @@ import json
 from pathlib         import Path
 from KekikStream.CLI import konsol
 
-PROJE_KOK  = Path(__file__).parent.resolve()
+PROJE_KOK  = Path(__file__).resolve().parents[2]
 PLUGIN_DIR = PROJE_KOK / "KekikStream" / "Plugins"
 AUDIT_FILE = PROJE_KOK / "audit_results.json"
 
@@ -44,12 +44,14 @@ def clean_plugins():
             if "main_page" in line and "=" in line and "{" in line:
                 in_main_page_block = True
                 new_lines.append(line)
+
                 continue
 
             # main_page sonunu bul - Sadece satırın başında "}" varsa (f-stringlerdeki } ile karışmaması için)
             if in_main_page_block and line.strip().startswith("}"):
                 in_main_page_block = False
                 new_lines.append(line)
+
                 continue
 
             if in_main_page_block:

@@ -17,4 +17,5 @@ def is_direct_stream(url: str) -> bool:
         return False
 
     path = urlparse(url).path.lower()
+
     return path.endswith(_MEDIA_EXT)

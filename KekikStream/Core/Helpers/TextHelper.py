@@ -15,6 +15,7 @@ def extract_year_text(value: object, pattern: str = YEAR_PATTERN) -> int | None:
 
     match = _YEAR_RE.search(str(value)) if pattern == YEAR_PATTERN else re.search(pattern, str(value))
     year  = match.group(1) if match else None
+
     return int(year) if year and year.isdigit() else None
 
 
@@ -36,6 +37,7 @@ class TextHelper:
             return match.groups()
 
         last_idx = match.lastindex or 0
+
         return match.group(group) if last_idx >= group else match.group(0)
 
     def regex_all(self, pattern: str, target: str | int | None = None, flags: int = 0) -> list[str] | list[tuple]:

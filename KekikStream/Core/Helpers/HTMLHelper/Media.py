@@ -62,6 +62,7 @@ class HTMLMediaMixin:
 
         # Eğer hala bulunamadıysa regex ile dökümanda ara (sadece selector ile belirtilmediyse veya bulunamadıysa)
         val = self.regex_first(pattern)
+
         return int(val) if val and str(val).isdigit() else None
 
     def extract_duration(self, label: str = "Süre", container_selector: str | None = None, target_text: str | None = None) -> int | None:
@@ -125,4 +126,5 @@ class HTMLMediaMixin:
             return []
 
         matches = _RE_PLAYERJS_SUB.findall(text)
+
         return [{"name" : name.strip(), "url" : url.strip()} for name, url in matches if url]

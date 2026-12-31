@@ -70,6 +70,7 @@ class PluginCacheMixin:
         page     = self._pick_arg(args, kwargs, 0, ("page",), 1)
         url      = self._pick_arg(args, kwargs, 1, ("url", "encoded_url"))
         category = self._pick_arg(args, kwargs, 2, ("category", "encoded_category"))
+
         return (
             f"page={self._normalize_cache_key_part(page)}"
             f"|url={self._normalize_cache_key_part(url)}"

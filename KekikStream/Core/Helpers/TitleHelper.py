@@ -152,6 +152,7 @@ def strip_title_episode_marker(title: str | None) -> str | None:
         return title
 
     stripped = _TRAILING_EPISODE_MARKER.sub("", " ".join(title.split())).strip(" -–—:|")
+
     return stripped if len(stripped) >= 2 else title
 
 
@@ -182,6 +183,7 @@ def clean_episode_title(series_title: str | None, title: str | None) -> str | No
         cleaned = match.group("title").strip()
 
     cleaned = _TRAILING_EPISODE_MARKER.sub("", cleaned).strip(" -–—:|")
+
     return None if not cleaned or GENERIC_EPISODE_TITLE.fullmatch(cleaned) else cleaned
 
 

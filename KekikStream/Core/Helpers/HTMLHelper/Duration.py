@@ -30,6 +30,7 @@ def iso8601_duration_minutes(value: object) -> int | None:
         + float(parts["minutes"] or 0) * 60
         + float(parts["seconds"] or 0)
     )
+
     return int((total_seconds + 59) // 60)
 
 
