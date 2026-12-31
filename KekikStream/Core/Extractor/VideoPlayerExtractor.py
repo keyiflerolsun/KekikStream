@@ -50,10 +50,8 @@ class VideoPlayerExtractor(ExtractorBase):
         return "Bilinmiyor"
 
     async def extract(self, url: str, referer: str = None) -> ExtractResult:
-        self.httpx.headers.update({"Referer" : referer or url})
-
         request_url = url.split("?")[0] if self.strip_query else url
-        resp        = await self.httpx.get(request_url)
+        resp        = await self.http.get(request_url, headers={"Referer" : referer or url})
         sel         = HTMLHelper(resp.text)
 
         v_url = sel.regex_first(r'videoUrl":"([^",]+)"')

@@ -1,7 +1,8 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 from ..Extractor.ExtractorModels import Subtitle
-import httpx, re
+from Kekik.http                  import HttpClient
+import re
 
 class SubtitleHelper:
     WYZIE_API     = "https://sub.wyzie.ru"
@@ -23,7 +24,7 @@ class SubtitleHelper:
         if not target_id:
             return subtitles
 
-        async with httpx.AsyncClient(timeout=3, follow_redirects=True) as client:
+        async with HttpClient("KekikStream", timeout=3) as client:
             # 1. Wyzie API
             try:
                 wyzie_subs = await SubtitleHelper._fetch_wyzie(client, target_id, season, episode)
@@ -82,7 +83,7 @@ class SubtitleHelper:
         return sum([lang_data["list"] for lang_data in languages.values()], [])
 
     @staticmethod
-    async def _fetch_wyzie(client: httpx.AsyncClient, target_id: str, season: int | None = None, episode: int | None = None) -> list[Subtitle]:
+    async def _fetch_wyzie(client: HttpClient, target_id: str, season: int | None = None, episode: int | None = None) -> list[Subtitle]:
         params = {
             "id"  : target_id,
             "key" : SubtitleHelper.WYZIE_API_KEY
@@ -119,7 +120,7 @@ class SubtitleHelper:
         return results
 
     @staticmethod
-    async def _fetch_opensubtitles(client: httpx.AsyncClient, imdb_id: str, season: int | None = None, episode: int | None = None) -> list[Subtitle]:
+    async def _fetch_opensubtitles(client: HttpClient, imdb_id: str, season: int | None = None, episode: int | None = None) -> list[Subtitle]:
         # Stremio addon formatı
         if season is None:
             url = f"{SubtitleHelper.OPEN_SUB_API}/subtitles/movie/{imdb_id}.json"

@@ -25,36 +25,33 @@ class RemotePlugin(PluginBase):
     async def get_main_page(self, page: int, url: str, category: str) -> list[MainPageResult]:
         url      = urllib.parse.unquote_plus(url)
         category = urllib.parse.unquote_plus(category)
-        req      = await self.httpx.get(
+        req      = await self.http.get(
             f"{self.base_api_url}/get_main_page",
             params  = {"plugin" : self.name, "page" : page, "encoded_url" : url, "encoded_category" : category},
             timeout = 5
         )
-        req.raise_for_status()
-        data = req.json().get("result", [])
+        data     = req.json().get("result", [])
 
         return [MainPageResult(**item) for item in data] if data else []
 
     async def search(self, query: str) -> list[SearchResult]:
         query = urllib.parse.unquote_plus(query)
-        req   = await self.httpx.get(
+        req   = await self.http.get(
             f"{self.base_api_url}/search",
             params  = {"plugin" : self.name, "query" : query},
             timeout = 5
         )
-        req.raise_for_status()
-        data = req.json().get("result", [])
+        data  = req.json().get("result", [])
 
         return [SearchResult(**item) for item in data] if data else []
 
     async def load_item(self, url: str) -> MovieInfo | SeriesInfo | None:
-        url = urllib.parse.unquote_plus(url)
-        req = await self.httpx.get(
+        url  = urllib.parse.unquote_plus(url)
+        req  = await self.http.get(
             f"{self.base_api_url}/load_item",
             params  = {"plugin" : self.name, "encoded_url" : url},
             timeout = 5
         )
-        req.raise_for_status()
         data = req.json().get("result")
         if not data:
             return None
@@ -65,13 +62,12 @@ class RemotePlugin(PluginBase):
         return MovieInfo(**data)
 
     async def load_links(self, url: str) -> list[ExtractResult]:
-        url = urllib.parse.unquote_plus(url)
-        req = await self.httpx.get(
+        url  = urllib.parse.unquote_plus(url)
+        req  = await self.http.get(
             f"{self.base_api_url}/load_links",
             params  = {"plugin" : self.name, "encoded_url" : url},
             timeout = 5
         )
-        req.raise_for_status()
         data = req.json().get("result", [])
 
         return [ExtractResult(**item) for item in data] if data else []

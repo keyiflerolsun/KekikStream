@@ -3,9 +3,10 @@
 from contextlib   import suppress
 from asyncio      import TaskGroup, Semaphore
 from .            import konsol, RemotePlugin
-from ..Core       import PluginManager, ExtractorManager, UIManager, MediaManager, PluginBase, ExtractorBase, SeriesInfo, ExtractResult
+from ..Core       import PluginManager, ExtractorManager, UIManager, MediaManager, PluginBase, SeriesInfo, ExtractResult
 from .SearchUtils import normalize_search_text, calculate_similarity_score
-import httpx, os
+from Kekik.http   import HttpClient
+import os
 
 class KekikStream:
     def __init__(self):
@@ -70,7 +71,7 @@ class KekikStream:
             servers        = ["https://stream.watchbuddy.tv/api/v1", "https://example.watchbuddy.tv/api/v1"]
             server_options = []
 
-            async with httpx.AsyncClient(timeout=3) as client:
+            async with HttpClient("KekikStream", timeout=3) as client:
                 for srv in servers:
                     try:
                         res = await client.get(f"{srv}/schema")
@@ -103,7 +104,7 @@ class KekikStream:
 
             try:
                 konsol.print(f"[yellow]Sunucuya bağlanılıyor: {api_url}...[/yellow]")
-                async with httpx.AsyncClient(timeout=10) as client:
+                async with HttpClient("KekikStream", timeout=10) as client:
                     resp = await client.get(f"{api_url}/get_all_plugins")
                     resp.raise_for_status()
                     plugins_data = resp.json().get("result", [])
@@ -346,54 +347,6 @@ class KekikStream:
         )
 
         return await self.content_finished()
-
-    async def play_with_extractor(self, links: list[ExtractResult], mapping: dict):
-        """Extractor ile oynat"""
-        options = [
-            {"name" : link.name or mapping.get(link.url, "Bilinmiyor"), "value" : link}
-                for link in links if link.url in mapping
-        ]
-
-        if not options:
-            konsol.print("[bold red]İzlenebilir bağlantı yok![/bold red]")
-            return await self.content_finished()
-
-        selected = await self.ui.select_from_list("Bağlantı seçin:", options)
-        if not selected:
-            return await self.content_finished()
-
-        url                       = selected.url
-        extractor : ExtractorBase = self.extractor.find_extractor(url)
-
-        if not extractor:
-            konsol.print("[bold red]Extractor bulunamadı![/bold red]")
-            return await self.handle_no_results()
-
-        try:
-            referer      = selected.referer or self.current_plugin.main_url
-            extract_data = await extractor.extract(url, referer=referer)
-        except Exception as e:
-            konsol.print(f"[bold red]{extractor.name} hatası: {e}[/bold red]")
-            return await self.handle_no_results()
-
-        # Birden fazla link varsa seç
-        if isinstance(extract_data, list):
-            extract_data = await self.ui.select_from_list(
-                message = "Bağlantı seçin:",
-                choices = [{"name" : d.name, "value" : d} for d in extract_data]
-            )
-
-        if not extract_data:
-            return await self.content_finished()
-
-        # Başlıkları güncelle ve oynat
-        self.reset_media_title()
-        self.update_title(self.episode_title)
-        self.update_title(selected.name)
-        self.update_title(extract_data.name)
-
-        self.media.play_media(extract_data)
-        await self.content_finished()
 
     async def content_finished(self):
         """İçerik bittiğinde ne yapsın?"""

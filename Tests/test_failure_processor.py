@@ -7,7 +7,7 @@ from unittest                import IsolatedAsyncioTestCase, main, mock
 
 
 class _Kaynak:
-    httpx = SimpleNamespace(headers={"User-Agent" : "test"})
+    http = SimpleNamespace(headers={"User-Agent" : "test"})
 
     def __init__(self, name: str, hata: Exception | None = None):
         self.name = name

@@ -1,7 +1,8 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 from .TitleHelper import clean_title, clean_episode_title, GENERIC_EPISODE_TITLE, SEASON_IN_TITLE
-import asyncio, difflib, re, httpx
+from Kekik.http   import HttpClient, RequestException
+import asyncio, difflib, re
 
 
 class MetadataHelper:
@@ -16,12 +17,12 @@ class MetadataHelper:
     clean_episode_title = staticmethod(clean_episode_title)
 
     @staticmethod
-    async def _request_json(client: httpx.AsyncClient, url: str, params: dict) -> dict | None:
+    async def _request_json(client: HttpClient, url: str, params: dict) -> dict | None:
         """Beklenen ağ ve bozuk JSON hatalarını tek sınırda ele al."""
         try:
             response = await client.get(url, params=params)
             data     = response.json() if response.status_code == 200 else None
-        except (httpx.HTTPError, ValueError):
+        except (RequestException, ValueError):
             return None
 
         return data if isinstance(data, dict) else None
@@ -41,7 +42,7 @@ class MetadataHelper:
                         if episode.season in (None, 1):
                             episode.season = season
 
-            async with httpx.AsyncClient(timeout=3, follow_redirects=True) as client:
+            async with HttpClient("KekikStream", timeout=3) as client:
                 tmdb_id = await MetadataHelper._resolve_tmdb_id(client, info, search_title, is_series, lang)
                 if not tmdb_id:
                     return info
@@ -73,7 +74,7 @@ class MetadataHelper:
                 episode.title = f"{episode.season or 1}x{episode.episode}"
 
     @staticmethod
-    async def _resolve_tmdb_id(client: httpx.AsyncClient, info, title: str | None, is_series: bool, lang: str) -> str | None:
+    async def _resolve_tmdb_id(client: HttpClient, info, title: str | None, is_series: bool, lang: str) -> str | None:
         if info.tmdb_id:
             return str(info.tmdb_id)
 
@@ -112,7 +113,7 @@ class MetadataHelper:
             info.imdb_id = details.get("imdb_id") or details.get("external_ids", {}).get("imdb_id")
 
     @staticmethod
-    async def _find_tmdb_id(client: httpx.AsyncClient, imdb_id: str) -> str | None:
+    async def _find_tmdb_id(client: HttpClient, imdb_id: str) -> str | None:
         data = await MetadataHelper._request_json(client, f"{MetadataHelper.TMDB_BASE}/find/{imdb_id}", {
             "api_key": MetadataHelper.TMDB_API_KEY, "external_source": "imdb_id",
         })
@@ -126,13 +127,13 @@ class MetadataHelper:
         return None
 
     @staticmethod
-    async def _fetch_details(client: httpx.AsyncClient, tmdb_id: str, media_type: str, lang: str) -> dict | None:
+    async def _fetch_details(client: HttpClient, tmdb_id: str, media_type: str, lang: str) -> dict | None:
         return await MetadataHelper._request_json(client, f"{MetadataHelper.TMDB_BASE}/{media_type}/{tmdb_id}", {
             "api_key": MetadataHelper.TMDB_API_KEY, "language": lang, "append_to_response": "credits,external_ids",
         })
 
     @staticmethod
-    async def _search_tmdb_id(client: httpx.AsyncClient, title: str, year: str | None, is_series: bool, lang: str) -> str | None:
+    async def _search_tmdb_id(client: HttpClient, title: str, year: str | None, is_series: bool, lang: str) -> str | None:
         # SEO/dil suffix temizliği için ortak `clean_title` (TitleHelper tek kaynak);
         # TMDB araması ayrıca parantez içi bilgiyi (yıl, orijinal ad) ve çıplak
         # kalite etiketini de atar.
@@ -219,7 +220,7 @@ class MetadataHelper:
         return SEASON_IN_TITLE.sub("", title).rstrip(" -").strip(), season
 
     @staticmethod
-    async def enrich_episodes(client: httpx.AsyncClient, tmdb_id: str, episodes: list, lang: str, details: dict | None = None) -> None:
+    async def enrich_episodes(client: HttpClient, tmdb_id: str, episodes: list, lang: str, details: dict | None = None) -> None:
         seasons   = sorted({episode.season or 1 for episode in episodes})
         data      = await asyncio.gather(*(MetadataHelper._fetch_season_details(client, tmdb_id, season, lang) for season in seasons))
         by_season = {season : value.get("episodes", []) for season, value in zip(seasons, data) if value and value.get("episodes")}
@@ -270,7 +271,7 @@ class MetadataHelper:
                 episode.title = tmdb_title
 
     @staticmethod
-    async def _fetch_season_details(client: httpx.AsyncClient, tmdb_id: str, season: int, lang: str) -> dict | None:
+    async def _fetch_season_details(client: HttpClient, tmdb_id: str, season: int, lang: str) -> dict | None:
         return await MetadataHelper._request_json(client, f"{MetadataHelper.TMDB_BASE}/tv/{tmdb_id}/season/{season}", {
             "api_key": MetadataHelper.TMDB_API_KEY, "language": lang,
         })

@@ -15,10 +15,6 @@ class MethodCache:
         self._inflight : dict[tuple[str, str], dict[str, asyncio.Task]]         = {}
         self._lock                                                              = asyncio.Lock()
 
-    def configure_backend(self, backend):
-        """İsteğe bağlı kalıcı önbelleği yapılandır; RAM ve tekilleştirme korunur."""
-        self.backend = backend
-
     async def run(
         self,
         *,

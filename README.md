@@ -1,4 +1,4 @@
-# <img src="https://github.com/keyiflerolsun/KekikStream/raw/master/.github/icons/KekikStream.png?raw=True" height="32" align="center"> KekikStream
+# <img src="https://github.com/keyiflerolsun/KekikStream/raw/master/.github/icons/KekikStream.png?raw=True" height="36" align="absmiddle"> KekikStream
 
 [![Boyut](https://img.shields.io/github/repo-size/keyiflerolsun/KekikStream?logo=git&logoColor=white&label=Boyut)](#)
 [![Görüntülenme](https://visitor-badge.laobi.icu/badge?page_id=keyiflerolsun/KekikStream&title=Görüntülenme)](#)
@@ -92,7 +92,7 @@ class MyPlugin(PluginBase):
     async def load_links(self, url: str) -> list[ExtractResult]:
         # self.collect_results(results, data)  — extract sonuçlarını topla
         # self.deduplicate(results)             — URL bazlı tekrar kaldırma
-        # await self.async_cf_get(url)          — tarayıcı oturumuyla istek (async)
+        # await self.http.get(url)              — tarayıcı oturumuyla istek (async)
         return links
 ```
 

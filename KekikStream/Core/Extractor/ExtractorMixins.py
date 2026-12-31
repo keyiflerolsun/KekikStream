@@ -28,8 +28,6 @@ FILE_REGEX      = r'file\s*:\s*["\']([^"\']+)["\']'
 SOURCES_REGEX   = r'sources\s*:\s*\[\s*\{\s*file\s*:\s*["\']([^"\']+)["\']'
 M3U8_FILE_REGEX = r'file\s*:\s*["\']([^"\']+\.m3u8[^"\']*)["\']'
 BEPLAYER_REGEX  = r"bePlayer\(['\"]([^'\"]+)['\"],\s*['\"](\{[^}]+\})['\"]\);"
-CAPTIONS_REGEX  = r'captions","file":"([^\"]+)","label":"([^\"]+)"'
-PLAYERJS_SUB_RE = r'\[(.*?)\](https?://[^\s\",]+)'
 
 
 # ============================================
@@ -96,7 +94,7 @@ class SecuredLinkExtractor(ExtractorBase):
         v_id     = self._parse_video_id(url)
         base_url = self._get_base_url(url)
 
-        resp    = await self.async_cf_post(
+        resp    = await self.http.post(
             url     = f"{base_url}/player/index.php?data={v_id}&do=getVideo",
             data    = {"hash" : v_id, "r" : ref},
             headers = {"Referer" : ref, "X-Requested-With" : "XMLHttpRequest"}
@@ -119,7 +117,7 @@ class SecuredLinkExtractor(ExtractorBase):
         # Bazı hostlar POST yanıtında sadece iframe döndürüyor; ikinci katmanı da çöz.
         if "/player/" in m3u8_url or "/video/" in m3u8_url or "/embed/" in m3u8_url:
             if m3u8_url != url:
-                inner_resp = await self.async_cf_get(m3u8_url, headers={"Referer" : ref})
+                inner_resp = await self.http.get(m3u8_url, headers={"Referer" : ref})
                 if inner_url := self._extract_link_from_text(inner_resp.text):
                     m3u8_url = self.fix_url(inner_url)
 
@@ -225,7 +223,7 @@ class BePlayerExtractor(ExtractorBase):
 
     async def extract(self, url: str, referer: str = None) -> ExtractResult:
         headers = {"Referer" : referer or url}
-        resp    = await self.async_cf_get(url, headers=headers)
+        resp    = await self.http.get(url, headers=headers)
         sel     = HTMLHelper(resp.text)
 
         m3u8_url, subtitles, _ = self.decrypt_beplayer(resp.text)
@@ -262,15 +260,15 @@ class PlaylistAPIExtractor(ExtractorBase):
     """
 
     async def extract(self, url: str, referer: str = None) -> list[ExtractResult] | ExtractResult:
-        ref = referer or self.main_url
-        self.httpx.headers.update({"Referer" : ref})
+        ref     = referer or self.main_url
+        headers = {"Referer" : ref}
 
-        resp = await self.httpx.get(url)
+        resp = await self.http.get(url, headers=headers)
         path = HTMLHelper(resp.text).regex_first(r'file":"([^\"]+)')
         if not path:
             raise ValueError(f"{self.name}: File path bulunamadı. {url}")
 
-        post_resp = await self.httpx.post(f"{self.main_url}/{path.replace(chr(92), '')}")
+        post_resp = await self.http.post(f"{self.main_url}/{path.replace(chr(92), '')}", headers=headers)
         data_list = post_resp.json()[1:] if isinstance(post_resp.json(), list) else []
 
         results = []
@@ -278,7 +276,7 @@ class PlaylistAPIExtractor(ExtractorBase):
             title = item.get("title")
             file  = item.get("file")
             if title and file:
-                playlist_resp = await self.httpx.post(f"{self.main_url}/playlist/{file.lstrip('/')}.txt")
+                playlist_resp = await self.http.post(f"{self.main_url}/playlist/{file.lstrip('/')}.txt", headers=headers)
                 results.append(ExtractResult(
                     name    = f"{self.name} - {title}",
                     url     = playlist_resp.text,
@@ -397,13 +395,7 @@ class NonceDecryptExtractor(ExtractorBase):
         base_url = self.get_base_url(url)
         headers  = {"Referer" : base_url, "X-Requested-With" : "XMLHttpRequest"}
 
-        try:
-            resp = await self.httpx.get(url, headers=headers, follow_redirects=True)
-            if len(resp.text) < 500:
-                raise Exception("Yanıt beklenenden kısa")
-        except Exception:
-            resp = await self.async_cf_get(url, headers=headers)
-
+        resp  = await self.http.get(url, headers=headers)
         nonce = self._find_nonce(resp.text)
         if not nonce:
             raise ValueError(f"{self.name}: Nonce bulunamadı. {url}")
@@ -412,15 +404,8 @@ class NonceDecryptExtractor(ExtractorBase):
         embed_match = re.search(r"(embed-\d+/v\d+/e-\d+)", url)
         path        = embed_match.group(1) if embed_match else self.embed_path
 
-        try:
-            api_resp = await self.httpx.get(f"{base_url}/{path}/getSources?id={v_id}&_k={nonce}", headers=headers)
-            if api_resp.status_code != 200:
-                raise Exception("API error")
-
-            data = api_resp.json()
-        except Exception:
-            api_resp = await self.async_cf_get(f"{base_url}/{path}/getSources?id={v_id}&_k={nonce}", headers=headers)
-            data     = api_resp.json()
+        api_resp = await self.http.get(f"{base_url}/{path}/getSources?id={v_id}&_k={nonce}", headers=headers)
+        data     = api_resp.json()
 
         enc_file = data.get("sources", [{}])[0].get("file")
         if not enc_file:
@@ -431,10 +416,10 @@ class NonceDecryptExtractor(ExtractorBase):
             m3u8_url = enc_file
         else:
             with contextlib.suppress(Exception):
-                key_resp = await self.httpx.get(self._keys_url)
+                key_resp = await self.http.get(self._keys_url)
                 secret   = key_resp.json().get(self.key_name)
                 if secret:
-                    dec_resp = await self.httpx.get(
+                    dec_resp = await self.http.get(
                         url    = self._decode_api,
                         params = {
                             "encrypted_data" : enc_file,

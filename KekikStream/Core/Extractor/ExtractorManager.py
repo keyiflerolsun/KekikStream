@@ -91,18 +91,3 @@ class ExtractorManager:
                 return extractor
 
         return None
-
-    def map_links_to_extractors(self, links) -> dict:
-        """
-        Bağlantıları uygun çıkarıcılarla eşleştir
-        """
-        # Lazy loading: İlk kullanımda extractorları initialize et
-        self._ensure_initialized()
-
-        mapping = {}
-        for link in links:
-            extractor = self.find_extractor(link)
-            if extractor:
-                mapping[link] = f"{extractor.name:<30} » {link.replace(extractor.main_url, '')}"
-
-        return mapping

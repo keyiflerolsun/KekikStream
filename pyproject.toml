@@ -1,6 +1,6 @@
 [project]
 name        = "KekikStream"
-version     = "5.1.2"
+version     = "2027.1.1"
 description = "terminal üzerinden medya içeriği aramanızı ve VLC/MPV gibi popüler medya oynatıcılar aracılığıyla doğrudan izlemenizi sağlayan modüler ve genişletilebilir bir yapı."
 keywords    = ["KekikStream", "KekikAkademi", "keyiflerolsun"]
 license     = { text = "GPLv3+" }
@@ -18,8 +18,8 @@ classifiers = [
 
 requires-python = ">=3.14"
 dependencies    = [
-    "Kekik[cache,sifreleme]",
-    "httpx",
+    # Sınır olmazsa `pip install --upgrade` kurulu eski Kekik'i bırakır, `Kekik.http` bulunamaz
+    "Kekik[cache,sifreleme]>=2027.1.1.0",
     "curl_cffi",
     "selectolax",
     "cryptography",

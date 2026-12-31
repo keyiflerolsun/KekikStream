@@ -1,10 +1,11 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 from ...CLI                      import konsol
-from ..Helpers                   import extract_imdb_id_text, extract_tmdb_id_text, MetadataHelper, SubtitleHelper, HTMLHelper, PlayabilityHelper
+from ..Helpers                   import extract_imdb_id_text, extract_tmdb_id_text, MetadataHelper, SubtitleHelper, HTMLHelper
 from .PluginModels               import MovieInfo, SeriesInfo
 from ..Extractor.ExtractorModels import ExtractResult
-import asyncio, httpx
+from Kekik.http                  import RequestException
+import asyncio
 
 
 class PluginEnrichmentMixin:
@@ -56,12 +57,6 @@ class PluginEnrichmentMixin:
 
                 imdb_id = item.imdb_id if item else None
                 tmdb_id = item.tmdb_id if item else None
-
-                if results:
-                    playability_tasks   = [PlayabilityHelper.is_url_playable(r) for r in results]
-                    playability_results = await asyncio.gather(*playability_tasks)
-
-                    results = [item for item, (is_playable, _) in zip(results, playability_results) if is_playable]
 
                 results = await self.finalize_subtitles(results, url=url, imdb_id=imdb_id, tmdb_id=tmdb_id)
                 results = self.deduplicate(results)
@@ -141,7 +136,7 @@ class PluginEnrichmentMixin:
                         for sub in ext_subs:
                             if sub.url not in existing_urls:
                                 res.subtitles.append(sub)
-            except (httpx.HTTPError, ValueError) as e:
+            except (RequestException, ValueError) as e:
                 konsol.log("Harici altyazı aranamadı", {"eklenti" : self.name, "hata" : f"{type(e).__name__}: {e}"}, "uyari")
 
         return results

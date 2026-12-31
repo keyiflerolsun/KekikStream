@@ -8,10 +8,9 @@ from .PluginExtraction            import PluginExtractionMixin
 from ..Media.MediaHandler         import MediaHandler
 from ..Extractor.ExtractorManager import ExtractorManager
 from ..Extractor.ExtractorModels  import ExtractResult
-from ..Helpers.FallbackClients    import FallbackHTTPX, FallbackCF, SSL_CONTEXT
+from ..Helpers.SiteClient         import SiteClient
 from ..Helpers                    import fix_url
 from abc                          import ABC, abstractmethod
-import httpx, curl_cffi
 
 
 class PluginBase(PluginCacheMixin, PluginEnrichmentMixin, PluginResultsMixin, PluginExtractionMixin, ABC):
@@ -34,53 +33,9 @@ class PluginBase(PluginCacheMixin, PluginEnrichmentMixin, PluginResultsMixin, Pl
         self.favicon   = self.favicon.replace(self.main_url, new_url)
         self.main_page = {url.replace(self.main_url, new_url) : category for url, category in self.main_page.items()}
         self.main_url  = new_url
-        if hasattr(self, "_cf_session"):
-            self._cf_session.main_url = new_url
-
-        if hasattr(self, "httpx"):
-            self.httpx.main_url = new_url
 
     def __init__(self, proxy: str | dict | None = None, ex_manager: str | ExtractorManager = "Extractors"):
-        # curl_cffi: tarayıcı oturumuyla istek
-        self._cf_session          = FallbackCF(impersonate="firefox", timeout=3)
-        self._cf_session.main_url = self.main_url
-        self._cf_session.headers.update({
-            "User-Agent" : "Mozilla/5.0 (Macintosh; Intel Mac OS X 15.7; rv:135.0) Gecko/20100101 Firefox/135.0",
-            "Accept"     : "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-        })
-
-        if proxy:
-            proxy_str                = proxy if isinstance(proxy, str) else (proxy.get("https") or proxy.get("http"))
-            self._cf_session.proxies = {"http" : proxy_str, "https" : proxy_str}
-
-            cf_fallback = curl_cffi.AsyncSession(impersonate="firefox", timeout=3)
-            cf_fallback.headers.update(self._cf_session.headers)
-            self._cf_session.set_fallback(cf_fallback)
-
-        # Convert dict proxy to string for httpx if necessary
-        httpx_proxy = proxy
-        if isinstance(proxy, dict):
-            httpx_proxy = proxy.get("https") or proxy.get("http")
-
-        # httpx - lightweight and safe for most HTTP requests
-        self.httpx          = FallbackHTTPX(
-            timeout          = 3,
-            follow_redirects = True,
-            verify           = SSL_CONTEXT,
-            proxy            = httpx_proxy,
-        )
-        self.httpx.main_url = self.main_url
-        self.httpx.headers.update(self._cf_session.headers)
-        self.httpx.headers.update({
-            "User-Agent" : "Mozilla/5.0 (Macintosh; Intel Mac OS X 15.7; rv:135.0) Gecko/20100101 Firefox/135.0",
-            "Accept"     : "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-        })
-
-        if httpx_proxy:
-            httpx_fallback = httpx.AsyncClient(timeout=3, follow_redirects=True, verify=SSL_CONTEXT)
-            httpx_fallback.headers.update(self.httpx.headers)
-            self.httpx.set_fallback(httpx_fallback)
-
+        self.http          = SiteClient(self, strict=True, proxy=proxy)
         self.media_handler = MediaHandler()
 
         # If an instance is passed, use it; otherwise create a new one
@@ -138,22 +93,9 @@ class PluginBase(PluginCacheMixin, PluginEnrichmentMixin, PluginResultsMixin, Pl
         """
         pass
 
-    async def async_cf_get(self, url: str, **kwargs):
-        """
-        Tarayıcı oturumuyla (curl_cffi) GET isteği.
-        """
-        return await self._cf_session.get(url, **kwargs)
-
-    async def async_cf_post(self, url: str, **kwargs):
-        """
-        Tarayıcı oturumuyla (curl_cffi) POST isteği.
-        """
-        return await self._cf_session.post(url, **kwargs)
-
     async def close(self):
-        """Close HTTP client."""
-        await self.httpx.aclose()
-        await self._cf_session.close()
+        """İstemciyi kapatır."""
+        await self.http.stop()
 
     def fix_url(self, url: str) -> str:
         return fix_url(url, self.main_url)
