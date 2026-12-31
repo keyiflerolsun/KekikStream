@@ -1,6 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-name: KekikAkademi PyPI Yükleyici
+name: 🚀 PyPI Yayını
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -14,24 +14,7 @@ on:
 
 jobs:
   PyPIYukleyici:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name : Depo Kontrolü
-        uses : actions/checkout@v6.0.2
-
-      - name : UV Kurulumu
-        uses : astral-sh/setup-uv@v7.6.0
-        with :
-          enable-cache: true
-
-      - name : Python Kurulumu
-        run  : uv python install 3.14
-
-      - name : Paketi Derle (Build)
-        run  : uv build
-
-      - name : PyPI'ye Yükle
-        uses : pypa/gh-action-pypi-publish@release/v1
-        with :
-          password: ${{ secrets.PYPI_PASSWORD }}
+    name: 📦 KekikStream
+    uses: keyiflerolsun/Kekik/.github/workflows/pypiOrtak.yml@master
+    secrets:
+      PYPI_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
