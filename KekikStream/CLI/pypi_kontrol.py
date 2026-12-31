@@ -3,7 +3,7 @@
 from .          import konsol
 from rich.panel import Panel
 from importlib  import metadata
-from requests   import get
+from httpx      import get
 from subprocess import check_call
 import sys
 
