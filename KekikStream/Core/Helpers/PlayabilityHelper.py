@@ -89,7 +89,7 @@ class PlayabilityHelper:
         }
 
         if link.referer:
-            # Hotlink koruması olan/Referer istemeyen sunucular için başlığı atla
+            # Referer istemeyen sunucular için başlığı atla
             skip_referer = any(x in url.lower() for x in ["yandex", "googleusercontent", "twimg", "googleapis"])
             if not skip_referer:
                 headers["Referer"] = link.referer
