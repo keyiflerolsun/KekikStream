@@ -1,12 +1,13 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from curl_cffi.requests import AsyncSession
-from httpx              import AsyncClient
-from .ExtractorModels   import ExtractResult
-from ..Helpers          import PlayabilityHelper, fix_url
-from abc                import ABC, abstractmethod
-from contextvars        import ContextVar
-from urllib.parse       import urlparse
+from curl_cffi.requests        import AsyncSession
+from httpx                     import AsyncClient
+from .ExtractorModels          import ExtractResult
+from ..Helpers                 import PlayabilityHelper, fix_url
+from ..Helpers.FallbackClients import SSL_CONTEXT
+from abc                       import ABC, abstractmethod
+from contextvars               import ContextVar
+from urllib.parse              import urlparse
 import asyncio
 
 
@@ -27,7 +28,7 @@ class ExtractorBase(ABC):
         })
 
         # httpx - lightweight and safe for most HTTP requests
-        self.httpx = AsyncClient(timeout = 3)
+        self.httpx = AsyncClient(timeout=3, verify=SSL_CONTEXT)
         self.httpx.headers.update(self._cf_session.headers)
         self.httpx.headers.update({
             "User-Agent" : "Mozilla/5.0 (Macintosh; Intel Mac OS X 15.7; rv:135.0) Gecko/20100101 Firefox/135.0",

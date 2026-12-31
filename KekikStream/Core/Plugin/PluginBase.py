@@ -8,7 +8,7 @@ from .PluginExtraction            import PluginExtractionMixin
 from ..Media.MediaHandler         import MediaHandler
 from ..Extractor.ExtractorManager import ExtractorManager
 from ..Extractor.ExtractorModels  import ExtractResult
-from ..Helpers.FallbackClients    import FallbackHTTPX, FallbackCF
+from ..Helpers.FallbackClients    import FallbackHTTPX, FallbackCF, SSL_CONTEXT
 from ..Helpers                    import fix_url
 from abc                          import ABC, abstractmethod
 import httpx, curl_cffi
@@ -66,6 +66,7 @@ class PluginBase(PluginCacheMixin, PluginEnrichmentMixin, PluginResultsMixin, Pl
         self.httpx          = FallbackHTTPX(
             timeout          = 3,
             follow_redirects = True,
+            verify           = SSL_CONTEXT,
             proxy            = httpx_proxy,
         )
         self.httpx.main_url = self.main_url
@@ -76,7 +77,7 @@ class PluginBase(PluginCacheMixin, PluginEnrichmentMixin, PluginResultsMixin, Pl
         })
 
         if httpx_proxy:
-            httpx_fallback = httpx.AsyncClient(timeout=3, follow_redirects=True)
+            httpx_fallback = httpx.AsyncClient(timeout=3, follow_redirects=True, verify=SSL_CONTEXT)
             httpx_fallback.headers.update(self.httpx.headers)
             self.httpx.set_fallback(httpx_fallback)
 
