@@ -2,7 +2,6 @@ setuptools
 wheel
 Kekik
 httpx
-cloudscraper
 selectolax
 pydantic
 InquirerPy
